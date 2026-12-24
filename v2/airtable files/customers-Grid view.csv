@@ -1,0 +1,34 @@
+﻿customer_name,client_code,credit_limit,outstanding_balance,email_domain,region
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+Acme Ltd.,MERIDIAN,60000.00,12000.00,ops@acme.example,EU
+Nordwind GmbH,MERIDIAN,30000.00,2000.00,einkauf@nordwind.example,EU
+Pacific Tooling,MERIDIAN,120000.00,20000.00,po@pacifictooling.example,NA
+Helvetia Werke,MERIDIAN,80000.00,10000.00,beschaffung@helvetia.example,EU
+O'Brien Ltd,MERIDIAN,50000.00,3000.00,accounts@obrien.example,EU
+Vertex Engineering,MERIDIAN,40000.00,5000.00,buying@vertex.example,EU
+Baltic Machinery,MERIDIAN,100000.00,88000.00,proc@baltic.example,EU
+Sielo Fabrik,MERIDIAN,45000.00,0.00,kauf@sielo.example,EU
+Kestrel Plant Ltd,MERIDIAN,35000.00,9000.00,orders@kestrel.example,EU

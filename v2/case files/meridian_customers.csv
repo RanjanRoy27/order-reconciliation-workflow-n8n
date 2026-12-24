@@ -1,0 +1,10 @@
+﻿customer_name,customer_email,credit_limit_eur,outstanding_balance_eur,region
+Acme Ltd.,ops@acme.example,60000,12000,EU
+Nordwind GmbH,einkauf@nordwind.example,30000,2000,EU
+Pacific Tooling,po@pacifictooling.example,120000,20000,NA
+Helvetia Werke,beschaffung@helvetia.example,80000,10000,EU
+O'Brien Ltd,accounts@obrien.example,50000,3000,EU
+Vertex Engineering,buying@vertex.example,40000,5000,EU
+Baltic Machinery,proc@baltic.example,100000,88000,EU
+Sielo Fabrik,kauf@sielo.example,45000,0,EU
+Kestrel Plant Ltd,orders@kestrel.example,35000,9000,EU

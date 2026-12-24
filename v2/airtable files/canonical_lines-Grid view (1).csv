@@ -1,0 +1,145 @@
+﻿canonical_line_id,run_id,client_code,source_type,order_ref,line_no,order_date_raw,order_date_iso,customer_name_raw,customer_name_clean,customer_email_raw,customer_email_clean,sales_rep,split_rep,split_pct,product_string_raw,sku,quantity,unit_price,cost_price,stated_line_total,computed_line_total,line_total_mismatch,currency,vat_rate,order_status,intake_status,conflict_flag,conflict_fields,conflict_values_json,sources_seen,payload_hash,last_seen_file_id,last_seen_run_id,updated_at
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+NORTHGATE|NG1001|1,RUN-20261122-060441-321,NORTHGATE,source_a,NG1001,1,,2026-04-14,Redmoor Plant,Redmoor Plant,buy@redmoor.example,buy@redmoor.example,A. Iqbal,,,Pallet Truck / NG-2201-A / 2.5t,NG-2201-A,18,640,451,11520,11520,,EUR,0,open,clean,,,,A,ff95977,1MkHf6Wdw7jAo0-gMKig8ZxwL9IjgZqF0,RUN-20261122-060441-321,2026-11-22T06:04:57.703Z
+NORTHGATE|NG1002|1,RUN-20261122-060441-321,NORTHGATE,source_a,NG1002,1,,2026-04-14,Aldergate Works,Aldergate Works,po@aldergate.example,po@aldergate.example,A. Iqbal,,,Weld Positioner / NG-3310-B / 1t,NG-3310-B,5,2180,1530,10900,10900,,GBP,0,open,clean,,,,A,fb615562,1MkHf6Wdw7jAo0-gMKig8ZxwL9IjgZqF0,RUN-20261122-060441-321,2026-11-22T06:04:57.703Z
+NORTHGATE|NG1003|1,RUN-20261122-060441-321,NORTHGATE,source_a,NG1003,1,,2026-04-15,Redmoor Plant,Redmoor Plant,buy@redmoor.example,buy@redmoor.example,M. Rahman,,,Dust Extractor / ng-4420-c / 5.5kW,NG-4420-C,9,1340,940,12060,12060,,EUR,0,open,clean,,,,A,220072fa,1MkHf6Wdw7jAo0-gMKig8ZxwL9IjgZqF0,RUN-20261122-060441-321,2026-11-22T06:04:57.703Z
+NORTHGATE|NG1004|1,RUN-20261122-060441-321,NORTHGATE,source_a,NG1004,1,,2026-04-15,Thornbury Ltd,Thornbury Ltd,orders@thornbury.example,orders@thornbury.example,M. Rahman,A. Iqbal,40,Air Compressor / NG-5530-D / 15kW,NG-5530-D,7,3100,2180,21700,21700,,EUR,0,open,clean,,,,A,65566a64,1MkHf6Wdw7jAo0-gMKig8ZxwL9IjgZqF0,RUN-20261122-060441-321,2026-11-22T06:04:57.703Z
+NORTHGATE|NG1005|1,RUN-20261122-060441-321,NORTHGATE,source_a,NG1005,1,,2026-04-16,Aldergate Works,Aldergate Works,po@aldergate.example,po@aldergate.example,A. Iqbal,,,Hoist Unit / NG--6640-E / 2t,NG-6640-E,6,1750,1230,10500,10500,,GBP,0,open,clean,,,,A,938ed3b0,1MkHf6Wdw7jAo0-gMKig8ZxwL9IjgZqF0,RUN-20261122-060441-321,2026-11-22T06:04:57.703Z
+NORTHGATE|NG1006|1,RUN-20261122-060441-321,NORTHGATE,source_a,NG1006,1,,2026-04-18,Thornbury Ltd,Thornbury Ltd,orders@thornbury.example,orders@thornbury.example,M. Rahman,,,Bench Grinder / NG-7750-F / 200mm,NG-7750-F,40,255,,10200,10200,,EUR,0,open,review,,,,A,6672b09a,1MkHf6Wdw7jAo0-gMKig8ZxwL9IjgZqF0,RUN-20261122-060441-321,2026-11-22T06:04:57.703Z
+NORTHGATE|NG1007|1,RUN-20261122-060441-321,NORTHGATE,source_a,NG1007,1,,2026-04-16,Calder Systems,Calder Systems,proc@calder.example,proc@calder.example,A. Iqbal,,,Chain Hoist / NG-8860-G / 1t,NG-8860-G,-4,890,624,-3560,-3560,,EUR,0,open,rejected,,,,A,952bda48,1MkHf6Wdw7jAo0-gMKig8ZxwL9IjgZqF0,RUN-20261122-060441-321,2026-11-22T06:04:57.703Z
+NORTHGATE|NG1008|1,RUN-20261122-060441-321,NORTHGATE,source_a,NG1008,1,,2026-04-17,Redmoor Plant,Redmoor Plant,buy@redmoor.example,buy@redmoor.example,M. Rahman,,,Band Saw / NG-9970-H / 300mm,NG-9970-H,11,1420,1000,15625,15620,checked,EUR,0,open,clean,,,,A,42317a9c,1MkHf6Wdw7jAo0-gMKig8ZxwL9IjgZqF0,RUN-20261122-060441-321,2026-11-22T06:04:57.703Z
+MERIDIAN|MRD-00431|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00431,1,,2026-04-20,Acme Ltd.,Acme Ltd.,ops@acme.example,ops@acme.example,R. Haque,,,Pump Seal Kit — MRD-2265-A — viton,MRD-2265-A,90,34,21,3060,3060,,EUR,0,confirmed,clean,,,,A,fbd9f1a5,14G2JS6aovUDkWKyhVEXoUXWxgJiihnjx,RUN-20261122-060441-321,2026-11-22T06:05:26.152Z
+MERIDIAN|MRD-00432|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00432,1,,2026-04-20,Sielo Fabrik,Sielo Fabrik,kauf@sielo.example,kauf@sielo.example,S. Ahmed,,,Heat Exchanger — MRD-8830-B — 40kW,MRD-8830-B,5,2240,1580,11200,11200,,EUR,0,confirmed,clean,,,,A,f952006e,14G2JS6aovUDkWKyhVEXoUXWxgJiihnjx,RUN-20261122-060441-321,2026-11-22T06:05:26.152Z
+MERIDIAN|MRD-00433|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00433,1,,2026-04-21,Vertex Engineering,Vertex Engineering,buying@vertex.example,buying@vertex.example,T. Lindqvist,,,Guide Rail — MRD-7705-G — 2000mm,MRD-7705-G,30,164,113,4920,4920,,EUR,0,confirmed,clean,,,,A,97417afe,14G2JS6aovUDkWKyhVEXoUXWxgJiihnjx,RUN-20261122-060441-321,2026-11-22T06:05:26.152Z
+MERIDIAN|MRD-00434|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00434,1,,2026-04-21,Kestrel Plant Ltd,Kestrel Plant Ltd,orders@kestrel.example,orders@kestrel.example,R. Haque,,,Vibration Damper — MRD-3320-C — 60mm,MRD-3320-C,140,47,29,6580,6580,,GBP,0,confirmed,clean,,,,A,f71fdd74,14G2JS6aovUDkWKyhVEXoUXWxgJiihnjx,RUN-20261122-060441-321,2026-11-22T06:05:26.152Z
+MERIDIAN|MRD-00435|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00435,1,,2026-04-22,Baltic Machinery,Baltic Machinery,proc@baltic.example,proc@baltic.example,S. Ahmed,,,Roller Chain — MRD-4490-D — 10m,MRD-4490-D,55,118,79,6490,6490,,EUR,0,confirmed,clean,,,,A,43a9ea72,14G2JS6aovUDkWKyhVEXoUXWxgJiihnjx,RUN-20261122-060441-321,2026-11-22T06:05:26.152Z
+MERIDIAN|MRD-00418|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00418,1,,2026-04-09,Acme Ltd.,Acme Ltd.,ops@acme.example,ops@acme.example,R. Haque,,,Servo Drive — MRD-8850-A — 5.5kW,MRD-8850-A,30,500,341,15000,15000,,EUR,0,confirmed,clean,,,,A,7e107dad,14G2JS6aovUDkWKyhVEXoUXWxgJiihnjx,RUN-20261122-060441-321,2026-11-22T06:05:26.152Z
+MERIDIAN|MRD-00436|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00436,1,,2026-04-22,Nordwind GmbH,Nordwind GmbH,einkauf@nordwind.example,einkauf@nordwind.example,S. Ahmed,,,Terminal Block — MRD-1110-E — 4mm,MRD-1110-E,400,4,2,1540,1540,,EUR,0,confirmed,clean,,,,A,3943750,14G2JS6aovUDkWKyhVEXoUXWxgJiihnjx,RUN-20261122-060441-321,2026-11-22T06:05:26.152Z
+MERIDIAN|MRD-00437|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00437,1,,2026-04-23,Pacific Tooling,Pacific Tooling,po@pacifictooling.example,po@pacifictooling.example,T. Lindqvist,,,Collet Set — MRD-8820-F — ER32,MRD-8820-F,33,142,96,4686,4686,,USD,0,confirmed,clean,,,,A,e76ef304,14G2JS6aovUDkWKyhVEXoUXWxgJiihnjx,RUN-20261122-060441-321,2026-11-22T06:05:26.152Z
+MERIDIAN|MRD-00401|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00401,1,,2026-04-02,Acme Ltd.,Acme Ltd.,ops@acme.example,ops@acme.example,R. Haque,,,Hydraulic Pump — MRD-4471-B — 24V,MRD-4471-B,12,410,286,4920,4920,,EUR,0,confirmed,clean,,,,A,b745c0ea,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00401|2,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00401,2,,2026-04-02,Acme Ltd.,Acme Ltd.,ops@acme.example,ops@acme.example,R. Haque,,,Coupling Kit — MRD-2210-A — steel,MRD-2210-A,8,95,61,760,760,,EUR,0,confirmed,clean,,,,A,d032f793,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00402|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00402,1,,2026-04-02,Nordwind GmbH,Nordwind GmbH,einkauf@nordwind.example,einkauf@nordwind.example,S. Ahmed,,,Control Valve — MRD-3390-C — DN50,MRD-3390-C,20,265,180,5300,5300,,EUR,0,confirmed,clean,,,,A,1417b19d,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00403|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00403,1,,2026-04-02,Pacific Tooling,Pacific Tooling,po@pacifictooling.example,po@pacifictooling.example,T. Lindqvist,,,Bearing Assembly — MRD-5510-D — 90mm,MRD-5510-D,60,143,101,8550,8550,,USD,0,confirmed,clean,,,,A,4b5cae3e,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00404|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00404,1,,2026-04-03,Helvetia Werke,Helvetia Werke,beschaffung@helvetia.example,beschaffung@helvetia.example,S. Ahmed,,,Gear Reducer — MRD-6120-A — 1:40,MRD-6120-A,6,1180,845,7080,7080,,CHF,0,confirmed,rejected,,,,A,5c15c339,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00405|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00405,1,,2026-04-03,O'Brien Ltd,O'Brien Ltd,accounts@obrien.example,accounts@obrien.example,R. Haque,,,Pressure Sensor — MRD-1180-B — 0-16bar,MRD-1180-B,45,88,54,3960,3960,,GBP,0,confirmed,clean,,,,A,99583102,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00406|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00406,1,,2026-04-03,ACME LIMITED,Acme Ltd.,ops@acme.example,ops@acme.example,R. Haque,,,Seal Ring Set — MRD-2255-E — viton,MRD-2255-E,120,23,13,2700,2700,,EUR,0,confirmed,clean,,,,A,50b20ed1,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00407|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00407,1,,2026-04-06,acme ltd,Acme Ltd.,ops@acme.example,ops@acme.example,R. Haque,,,Filter Cartridge — MRD-2260-F — 10um,MRD-2260-F,200,18,10,3600,3600,,EUR,0,confirmed,clean,,,,A,2c3f1172,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00408|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00408,1,,2026-04-06,Vertex Engineering,Vertex Engineering,buying@vertex.example,buying@vertex.example,T. Lindqvist,,,Drive Shaft — MRD-7010-A — 1200mm,MRD-7010-A,14,530,372,7420,7420,,EUR,0,confirmed,clean,,,,A,6b061916,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00409|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00409,1,,2026-04-03,Nordwind GmbH,Nordwind GmbH,einkauf@nordwind.example,einkauf@nordwind.example,S. Ahmed,,,Solenoid Unit — MRD-4402-C — 24VDC,MRD-4402-C,30,175,119,5250,5250,,EUR,0,confirmed,clean,,,,A,d074723c,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00410|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00410,1,,2026-04-06,Pacific Tooling,Pacific Tooling,po@pacifictooling.example,po@pacifictooling.example,T. Lindqvist,,,Coolant Pump — MRD-8801-B — 3kW,MRD-8801-B,9,640,455,5760,5760,,USD,0,confirmed,clean,,,,A,9ad8b185,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00411|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00411,1,,2026-04-07,Helvetia Werke,Helvetia Werke,beschaffung@helvetia.example,beschaffung@helvetia.example,S. Ahmed,,,Gasket Pack — MRD-2270-G — assorted,MRD-2270-G,-15,44,26,-660,-660,,CHF,0,confirmed,rejected,,,,A,6e5ffaa7,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00412|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00412,1,,2026-04-07,Acme Ltd.,Acme Ltd.,ops@acme.example,ops@acme.example,R. Haque,,,Idler Roller — MRD-3345-A — 200mm,MRD-3345-A,37,63,41,2343,2343,checked,EUR,0,confirmed,clean,,,,A,95adade1,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00413|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00413,1,,2026-04-07,Vertex Engineering,Vertex Engineering,buying@vertex.example,buying@vertex.example,T. Lindqvist,,,Motor Mount — MRD-5590-C — cast,MRD-5590-C,25,210,148,4200,5250,checked,EUR,0,confirmed,clean,,,,A,5c490202,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00413|2,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00413,2,,2026-04-07,Vertex Engineering,Vertex Engineering,buying@vertex.example,buying@vertex.example,T. Lindqvist,,,Anchor Bolt Set — MRD-2280-H — M16,MRD-2280-H,80,13,7,1500,1000,checked,EUR,0,confirmed,clean,,,,A,4e00cc0f,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00414|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00414,1,,2026-04-08,Pacific Tooling,Pacific Tooling,po@pacifictooling.example,po@pacifictooling.example,T. Lindqvist,,,Torque Limiter — MRD-6640-D — 250Nm,MRD-6640-D,11,395,278,4345,4345,,ZZZ,0,confirmed,rejected,,,,A,6a4d935d,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00415|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00415,1,,2026-04-08,Baltic Machinery,Baltic Machinery,proc@baltic.example,proc@baltic.example,S. Ahmed,,,Linear Actuator — MRD-7720-B — 400mm,MRD-7720-B,18,286,199,5148,5148,,EUR,0,confirmed,clean,,,,A,2914beeb,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00416|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00416,1,,2026-04-08,Nordwind GmbH,Nordwind GmbH,einkauf@nordwind.example,einkauf@nordwind.example,S. Ahmed,,,Encoder Module — mrd-9910-a — 1024ppr,MRD-9910-A,22,168,112,3696,3696,,EUR,0,confirmed,clean,,,,A,a50ce224,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00417|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00417,1,,2026-04-09,O'Brien Ltd,O'Brien Ltd,accounts@obrien.example,accounts@obrien.example,R. Haque,,,Chain Drive — MRD--4480-E — pitch 16,MRD-4480-E,34,127,88,4318,4318,,GBP,0,confirmed,clean,,,,A,e3c5db40,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00419|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00419,1,,2026-04-11,Pacific Tooling,Pacific Tooling,po@pacifictooling.example,po@pacifictooling.example,T. Lindqvist,,,Spindle Unit — MRD-9930-C — BT40,MRD-9930-C,7,1450,1020,10150,10150,,USD,0,confirmed,clean,,,,A,b5526899,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00420|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00420,1,,2026-04-13,Nordwind GmbH,Nordwind GmbH,einkauf@nordwind.example,einkauf@nordwind.example,S. Ahmed,,,Proximity Switch — MRD-1120-D — M18,MRD-1120-D,,31,19,,,,EUR,0,confirmed,conflict,checked,quantity,"[{""source"":""meridian_orders_day1.xlsx"",""fields"":{""order_date_iso"":""2026-04-13"",""customer_name_clean"":""Nordwind GmbH"",""customer_email_clean"":""einkauf@nordwind.example"",""sales_rep"":""S. Ahmed"",""split_rep"":null,""split_pct"":null,""sku"":""MRD-1120-D"",""quantity"":150,""unit_price"":31,""cost_price"":18.5,""currency"":""EUR"",""vat_rate"":0.19,""order_status"":""confirmed""}},{""source"":""meridian_orders_day1.xlsx"",""fields"":{""order_date_iso"":""2026-04-13"",""customer_name_clean"":""Nordwind GmbH"",""customer_email_clean"":""einkauf@nordwind.example"",""sales_rep"":""S. Ahmed"",""split_rep"":null,""split_pct"":null,""sku"":""MRD-1120-D"",""quantity"":180,""unit_price"":31,""cost_price"":18.5,""currency"":""EUR"",""vat_rate"":0.19,""order_status"":""confirmed""}}]",A,CONFLICT,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00421|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00421,1,,2026-04-13,Helvetia Werke,Helvetia Werke,beschaffung@helvetia.example,beschaffung@helvetia.example,S. Ahmed,,,Cooling Fan — MRD-3315-B — 300mm,MRD-3315-B,40,76,,3040,3040,,CHF,0,confirmed,rejected,,,,A,6a9d69a9,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00422|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00422,1,,2026-04-14,Vertex Engineering,Vertex Engineering,buying@vertex.example,buying@vertex.example,T. Lindqvist,,,Clutch Plate — MRD-4415-F — 180mm,MRD-4415-F,12,340,238,4080,4080,,EUR,0,confirmed,clean,,,,A,14dfa5de,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00423|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00423,1,,2026-04-14,Baltic Machinery,Baltic Machinery,proc@baltic.example,proc@baltic.example,R. Haque,S. Ahmed,65,Conveyor Module — MRD-7750-A — 6m,MRD-7750-A,16,1250,880,20000,20000,,EUR,0,confirmed,clean,,,,A,bccbfc3a,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00424|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00424,1,,2026-04-15,Acme Ltd.,Acme Ltd.,ops@acme.example,ops@acme.example,R. Haque,,,Hydraulic Ram — MRD-6690-B — 500mm,MRD-6690-B,24,880,601,21120,21120,,EUR,0,cancelled,clean,,,,A,ac282e9c,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00425|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00425,1,,2026-04-15,Baltic Machinery,Baltic Machinery,proc@baltic.example,proc@baltic.example,S. Ahmed,,,Gantry Frame — MRD-9980-D — 8m,MRD-9980-D,4,4600,3250,18400,18400,,EUR,0,confirmed,clean,,,,A,9e32ebf1,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00426|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00426,1,,2026-04-16,O'Brien Ltd,O'Brien Ltd,accounts@obrien.example,accounts@obrien.example,R. Haque,,,Rotary Table — MRD-5525-A — 400mm,MRD-5525-A,13,1980,1355,25740,25740,,EUR,0,confirmed,clean,,,,A,fe4be0c1,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00427|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00427,1,,2026-04-16,Nordwind GmbH,Nordwind GmbH,einkauf@nordwind.example,einkauf@nordwind.example,S. Ahmed,,,Cable Gland Set — MRD-1105-C — M25,MRD-1105-C,300,9,6,2820,2820,,EUR,0,confirmed,clean,,,,A,5605efa9,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00428|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00428,1,,2026-04-17,Pacific Tooling,Pacific Tooling,po@pacifictooling.example,po@pacifictooling.example,T. Lindqvist,,,Tool Holder — MRD-8815-E — HSK63,MRD-8815-E,26,318,224,8268,8268,,USD,0,confirmed,clean,,,,A,7790c21a,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00429|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00429,1,,2026-04-17,Helvetia Werke,Helvetia Werke,beschaffung@helvetia.example,beschaffung@helvetia.example,S. Ahmed,,,Brake Unit — MRD-6675-F — 24V,MRD-6675-F,9,720,505,6480,6480,,CHF,0,confirmed,rejected,,,,A,391322dd,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
+MERIDIAN|MRD-00430|1,RUN-20261122-060441-321,MERIDIAN,source_a,MRD-00430,1,,2026-04-17,Vertex Engineering,Vertex Engineering,buying@vertex.example,buying@vertex.example,T. Lindqvist,,,Guide Rail — MRD-7705-G — 2000mm,MRD-7705-G,48,164,113,7872,7872,,EUR,0,confirmed,clean,,,,A,37b5faec,1JhEbGj9jWJAdu9fy83xy3xgucVyfc_uR,RUN-20261122-060441-321,2026-11-22T06:06:16.471Z
