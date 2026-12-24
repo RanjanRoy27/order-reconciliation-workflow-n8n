@@ -1,0 +1,29 @@
+﻿client_code,client_name,active,source_patterns_json,date_formats,discount_bands_json,approval_threshold_eur,column_map_json,status_map_json,valid_currencies_json,source_b_field_map_json,order_ref_normalize_b_json,field_precedence_json,source_c_field_map_json
+MERIDIAN,Meridian,checked,"{""source_a"":""^meridian_orders_.*[.](xlsx|csv)$"",""source_b"":""^meridian_ecommerce_.*[.]json$"",""source_c"":""^meridian_shipment_.*[.]json$"",""customers"":""^meridian_customers[.](xlsx|csv)$""}","YYYY-MM-DD, DD/MM/YYYY","[{""from"":0,""pct"":0},{""from"":5000,""pct"":5},{""from"":15000,""pct"":8},{""from"":50000,""pct"":12}]",25000.0,"{""order_ref"":""order_ref"",""line_no"":""line_no"",""order_date"":""order_date"",""customer_name"":""customer_name"",""customer_email"":""customer_email"",""sales_rep"":""sales_rep"",""split_rep"":""split_rep"",""split_pct"":""split_pct"",""product_string"":""product_string"",""quantity"":""quantity"",""unit_price"":""unit_price"",""cost_price"":""cost_price"",""stated_line_total"":""stated_line_total"",""currency"":""currency"",""vat_rate"":""vat_rate"",""status"":""status""}","{""shipped"":""shipped"",""pending"":""pending"",""cancelled"":""cancelled"",""delivered"":""delivered"",""confirmed"":""confirmed""}","[""EUR"",""USD"",""GBP""]","{
+  ""order_ref"": ""reference"",
+  ""order_date"": ""placed_at"",
+  ""customer_name"": ""account.name"",
+  ""sales_rep"": ""owner"",
+  ""status"": ""status"",
+  ""line_items_path"": ""items"",
+  ""line_item_fields"": {
+    ""sku"": ""sku"",
+    ""quantity"": ""qty"",
+    ""unit_price"": ""unit_price""
+  }
+}","{ ""extract_regex"": ""(\\d+)"", ""canonical_prefix"": ""MRD-"", ""pad_length"": 5 }","{
+  ""default"": ""source_a"",
+  ""fields"": {
+    ""customer_name_clean"": ""source_b"",
+    ""customer_email_clean"": ""source_b"",
+    ""order_status"": ""source_b""
+  }
+}",
+NORTHGATE,Northgate,checked,"{""source_a"":""^northgate_orders_.*[.](xlsx|csv)$""}",DD-MM-YYYY,"[{""from"":0,""pct"":0},{""from"":10000,""pct"":4},{""from"":40000,""pct"":9}]",25000.0,"{""order_ref"":""ref"",""line_no"":""line"",""order_date"":""date"",""customer_name"":""client"",""customer_email"":""contact_email"",""sales_rep"":""rep"",""split_rep"":""split_rep"",""split_pct"":""split_pct"",""product_string"":""item_desc"",""quantity"":""qty"",""unit_price"":""price"",""cost_price"":""cost"",""stated_line_total"":""line_total"",""currency"":""ccy"",""vat_rate"":""vat"",""status"":""state""}","{""shipped"":""shipped"",""pending"":""pending"",""cancelled"":""cancelled"",""delivered"":""delivered"",""open"":""open""}","[""EUR"",""USD"",""GBP""]",,,,
+,,,,,,,,,,,,,
+,,,,,,,,,,,,,
+,,,,,,,,,,,,,
+,,,,,,,,,,,,,
+,,,,,,,,,,,,,
+,,,,,,,,,,,,,
+,,,,,,,,,,,,,

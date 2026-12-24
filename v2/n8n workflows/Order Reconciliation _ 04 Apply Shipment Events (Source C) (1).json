@@ -1,0 +1,1761 @@
+{
+  "name": "Order Reconciliation | 04 Apply Shipment Events (Source C)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "87212a0b-5321-461a-af4d-b63e0ddd62d8",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "4bca368c-f7a6-4983-98d8-b3520a8931cf",
+      "name": "Schedule Trigger Every 10 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "550e9b7b-fd0e-4838-ad97-4c258a428cee",
+              "name": "airtable_base_id",
+              "value": "app8Byk1L9nz8FRXa",
+              "type": "string"
+            },
+            {
+              "id": "daf78b18-89e3-46eb-bf9b-4f93ba964ccb",
+              "name": "tbl_client_config",
+              "value": "tblTRwLMCOvOVPNr2",
+              "type": "string"
+            },
+            {
+              "id": "c50be9ca-cd88-4bf0-ad74-2f6f6c46a434",
+              "name": "tbl_file_runs",
+              "value": "tblbpyvuuSUfYJXIX",
+              "type": "string"
+            },
+            {
+              "id": "4e136a12-d322-4b5b-babe-9ed0c3e80b47",
+              "name": "tbl_canonical_lines",
+              "value": "tblHO3FBjDzrl8TiR",
+              "type": "string"
+            },
+            {
+              "id": "3f877c5d-febf-4b39-bd35-7daebf739588",
+              "name": "tbl_exceptions",
+              "value": "tblGP2IbDj184Z3j9",
+              "type": "string"
+            },
+            {
+              "id": "1a33e3d5-309e-4966-94a5-3ef71c4f78ad",
+              "name": "tbl_run_summary",
+              "value": "tbl3TVXyNF8mVlRhU",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9cbbc892-6e02-4903-ad6d-8429a98bf7f3",
+      "name": "Set Environment Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69d3ab2a-6fdf-4dfa-aaad-399392aa5d7c",
+              "name": "run_id",
+              "value": "={{ 'RUN-' + $now.toUTC().toFormat('yyyyLLdd-HHmmss') + '-' + ($execution.id || 'local') }}",
+              "type": "string"
+            },
+            {
+              "id": "eb24cce1-e4e6-4ce4-bbca-16705baba6f1",
+              "name": "started_at",
+              "value": "={{ $now.toUTC().toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "e8e76b10-bbc2-49f7-b4a1-c58b1e04eee8",
+              "name": "execution_mode",
+              "value": "={{ $execution.mode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "62289f48-85af-4b6d-a109-a8b7756c9afe",
+      "name": "Set Run Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        368,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblTRwLMCOvOVPNr2",
+          "mode": "id"
+        },
+        "filterByFormula": "=AND({active}=1)",
+        "options": {}
+      },
+      "id": "40a1f688-c638-426c-8cdc-647b084947cf",
+      "name": "Load Client Config",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        112
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn active client_config rows into a lookup keyed by client_code.\n// Module 4 needs: status_map_json, source_c_field_map_json (event mapping),\n// order_ref_normalize_b_json (fallback ref normaliser) and valid dates.\n// A bad JSON field degrades per client (logged in config_problems); it never stops other clients.\nconst run = $('Set Run Context').first().json;\nconst rows = $input.all().map(i => i.json).map(j => j.fields || j).filter(f => f && f.client_code);\n\nconst clients = [];\nconst problems = [];\nfor (const f of rows) {\n  const code = String(f.client_code).trim().toUpperCase();\n  const parseJson = (raw, label) => {\n    if (!raw || !String(raw).trim()) return null;\n    try { return JSON.parse(raw); }\n    catch (e) { problems.push(code + ': ' + label + ' is not valid JSON (' + e.message + ')'); return null; }\n  };\n  const statusMap = parseJson(f.status_map_json, 'status_map_json') || {};\n  const sourceCMap = parseJson(f.source_c_field_map_json, 'source_c_field_map_json');\n  const orderRefNormalizeB = parseJson(f.order_ref_normalize_b_json, 'order_ref_normalize_b_json');\n  clients.push({\n    client_code: code,\n    client_name: f.client_name || code,\n    statusMap,\n    sourceCMap,\n    orderRefNormalizeB,\n  });\n}\nreturn [{ json: { run_id: run.run_id, clients, config_problems: problems } }];\n"
+      },
+      "id": "26156bf6-aa5d-4fb5-a74f-655b173fdd99",
+      "name": "Build Client Routes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblbpyvuuSUfYJXIX",
+          "mode": "id"
+        },
+        "filterByFormula": "=AND({status}='received',{source_type}='source_c')",
+        "options": {}
+      },
+      "id": "df525654-721f-4d1e-9d63-e72d08b646f1",
+      "name": "Load Pending Source C File Runs",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        112
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3b50432-66dd-4e4c-999e-1567f59440da",
+              "leftValue": "={{ $json.file_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        112
+      ],
+      "id": "237d0a13-1a7a-4fcb-a336-7bd2482de0d1",
+      "name": "Has Pending Source C Files"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9c0b4f73-e526-4d53-83ce-bbbd67e2f92a",
+      "name": "Loop Over Pending Files",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1488,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Loop Over Pending Files').first().json.file_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "d4519024-39e0-4905-898a-815d7a0000c9",
+      "name": "Download File From Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1696,
+        -32
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the downloaded shipment-events file into one item per raw event.\n// Root path comes from client_config.source_c_field_map_json.root_path (NOT hard-coded here):\n//   \"\"  -> file top level is already an array of events\n//   \"events\" / \"data.events\" -> events sit under that key\n// Also tolerates newline-delimited JSON (one event per line).\nconst ctx = $('Build Client Routes').first().json;\nconst fileRun = $('Loop Over Pending Files').first().json;\nconst client = ctx.clients.find(c => c.client_code === fileRun.client_code);\nconst rootPath = (client && client.sourceCMap && typeof client.sourceCMap.root_path === 'string') ? client.sourceCMap.root_path.trim() : '';\n\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nlet text = buf.toString('utf-8').replace(/^\\uFEFF/, '');\nlet parsed;\ntry { parsed = JSON.parse(text); }\ncatch (e) {\n  const lines = text.split(/\\r?\\n/).map(s => s.trim()).filter(Boolean);\n  try { parsed = lines.map(l => JSON.parse(l)); }\n  catch (e2) { throw new Error('Source C file is neither valid JSON nor NDJSON: ' + e.message); }\n}\n\nconst walk = (obj, path) => path.split('.').filter(Boolean).reduce((acc, k) => (acc == null ? undefined : acc[k]), obj);\nlet events = rootPath ? walk(parsed, rootPath) : parsed;\n\n// Safety net: if root_path is empty/wrong and the file is a wrapper object, try the usual suspects.\nif (!Array.isArray(events) && parsed && typeof parsed === 'object') {\n  for (const k of ['events', 'shipment_events', 'data', 'items', 'records']) {\n    if (Array.isArray(parsed[k])) { events = parsed[k]; break; }\n  }\n}\nif (!Array.isArray(events)) {\n  // Emit one marker item so the next node can report a config mismatch with the real top-level keys.\n  return [{ json: { __root_problem: true, __top_level_keys: parsed && typeof parsed === 'object' ? Object.keys(parsed) : [typeof parsed], __root_path_used: rootPath } }];\n}\nreturn events.map(e => ({ json: (e && typeof e === 'object') ? e : { __scalar_event: e } }));\n"
+      },
+      "id": "a974324a-0769-45fe-9045-0a5eb8093437",
+      "name": "Parse Source C JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblHO3FBjDzrl8TiR",
+          "mode": "id"
+        },
+        "filterByFormula": "={{ '{client_code}=\"' + $('Loop Over Pending Files').first().json.client_code + '\"' }}",
+        "options": {}
+      },
+      "id": "ac5e136d-4b92-4e41-99fd-6832d6745d6a",
+      "name": "Search Existing Canonical For Client",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2080,
+        -32
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// MODULE 4 -- apply Source C (shipment events) to canonical_lines.\n//\n// RULES (stated for the write-up)\n// 1. Events are matched to canonical lines by order_ref, after normalising the ref\n//    (client_config.source_c_field_map_json.order_ref_normalize, else order_ref_normalize_b_json).\n// 2. Arrival order is irrelevant. Events are de-duplicated, then applied in EVENT-TIME order.\n// 3. Duplicates: same event_id, or same order+status+timestamp, are ignored and logged (low).\n// 4. A late-arriving STALE event (older than the status already held, by event time) never overwrites\n//    it; it is logged as stale_event_ignored. Equal timestamps are tie-broken by status rank.\n// 5. CANCELLED IS TERMINAL: a non-cancel event after a cancel is logged (event_after_cancellation,\n//    high) and NOT applied; the line is flagged conflict.\n// 6. NO REGRESSION: an event whose status rank is lower than the current status\n//    (e.g. shipped after delivered) is logged (status_regression_ignored) and NOT applied.\n// 7. Future-dated events (> max_future_hours ahead, default 24) are rejected so one bad clock\n//    cannot freeze an order's status forever.\n// 8. Source C never creates canonical lines. An event for an order that Source A/B never produced\n//    is logged (order_only_in_source_c, high). Lines rejected at intake are never touched.\n// 9. Nothing is silently dropped: every ignored/rejected event has an Exceptions row with both values.\n// Idempotency: processed event ids are stored on each line (ship_event_ids); re-running the same file\n// writes nothing new.\n\nfunction djb2(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0; return h.toString(16); }\nfunction getPath(obj, path) { if (!path) return undefined; return String(path).split('.').reduce((a, k) => (a == null ? undefined : a[k]), obj); }\nfunction normalizeOrderRef(raw, cfg) {\n  const s = String(raw || '').trim();\n  if (!cfg || !cfg.extract_regex) return s.toUpperCase();\n  const m = s.match(new RegExp(cfg.extract_regex));\n  if (!m) return s.toUpperCase();\n  return `${cfg.canonical_prefix || ''}${m[1].padStart(cfg.pad_length || 0, '0')}`;\n}\nfunction toIso(raw) {\n  if (raw === undefined || raw === null || String(raw).trim() === '') return null;\n  let d;\n  const s = String(raw).trim();\n  if (typeof raw === 'number' || /^\\d{10,13}$/.test(s)) { let n = Number(raw); if (n < 1e12) n *= 1000; d = new Date(n); }\n  else {\n    const naive = /^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?$/.test(s);   // no timezone -> treated as UTC\n    d = new Date(naive ? s.replace(' ', 'T') + 'Z' : s);\n  }\n  return isNaN(d.getTime()) ? null : d.toISOString();\n}\nconst isTrue = (v) => v === true || v === 'true' || v === 1 || v === '1' || v === 'checked';\n\nconst ctx = $('Build Client Routes').first().json;\nconst run = $('Set Run Context').first().json;\nconst fileRun = $('Loop Over Pending Files').first().json;\nconst client = ctx.clients.find(c => c.client_code === fileRun.client_code);\n\nconst exceptions = [];\nconst summary = { rows_read: 0, rows_written: 0, rows_rejected: 0, rows_duplicate_ignored: 0, rows_conflict: 0, rows_review: 0 };\nconst nowIso = new Date().toISOString();\nconst nowMs = Date.now();\n\nfunction pushException(orderRef, key, issueType, description, valueSeen, valueAlt, actionTaken, severity) {\n  exceptions.push({ json: { _kind: 'exception',\n    exception_id: `${fileRun.client_code}|${orderRef}|evt:${key}|${issueType}`,\n    run_id: run.run_id, client_code: fileRun.client_code, source_type: 'source_c', source_file_id: fileRun.file_id,\n    order_ref: orderRef, line_no: '', issue_type: issueType, description,\n    value_seen: valueSeen == null ? '' : String(valueSeen),\n    value_alternative: valueAlt == null ? '' : String(valueAlt),\n    action_taken: actionTaken, severity, created_at: nowIso,\n  }});\n}\nconst summaryItem = (extra = {}) => ({ json: { _kind: 'file_summary', ...summary, run_id: run.run_id, file_run_id: fileRun.id, client_code: fileRun.client_code, note: '', config_failed: false, ...extra } });\n\n// ---------- config checks ----------\nif (!client || !client.sourceCMap) {\n  return [summaryItem({ config_failed: true, note: 'client_code not found, or source_c_field_map_json missing/invalid -- file skipped (fix config, then set this file_runs row back to received)' })];\n}\nconst map = client.sourceCMap;\nconst missingKeys = ['order_ref', 'status', 'event_ts'].filter(k => !map[k]);\nif (missingKeys.length) {\n  return [summaryItem({ config_failed: true, note: `source_c_field_map_json is missing required key(s): ${missingKeys.join(', ')}` })];\n}\n\nconst raws = $('Parse Source C JSON').all().map(i => i.json);\nif (raws.length === 1 && raws[0].__root_problem) {\n  pushException('FILE', 'root', 'source_c_config_mismatch', 'Could not find the events array in the Source C file at the configured root_path',\n    `root_path=\"${raws[0].__root_path_used}\"`, `top-level keys: ${JSON.stringify(raws[0].__top_level_keys)}`,\n    'File not processed. Set source_c_field_map_json.root_path to the key that holds the events array, then set the file_runs row back to received', 'high');\n  return [...exceptions, summaryItem({ config_failed: true, rows_rejected: 0, note: 'events array not found at root_path' })];\n}\n\nconst evStatusMap = Object.fromEntries(Object.entries(map.status_map || {}).map(([k, v]) => [String(k).trim().toLowerCase(), String(v).trim().toLowerCase()]));\nconst mapStatus = (raw) => { const k = String(raw == null ? '' : raw).trim().toLowerCase(); return evStatusMap[k] || (client.statusMap[k] ? String(client.statusMap[k]).toLowerCase() : null); };\nconst rankMap = { pending: 1, open: 1, confirmed: 2, shipped: 3, delivered: 4, ...(map.status_rank || {}) };\nconst rank = (s) => rankMap[s] || 0;\nconst refCfg = map.order_ref_normalize || client.orderRefNormalizeB || null;\nconst maxFutureMs = (Number(map.max_future_hours) || 24) * 3600 * 1000;\n\n// ---------- pass 1: parse + validate + de-duplicate events ----------\nconst events = [];\nconst byId = new Map(), bySem = new Map();\nconst miss = { ref: 0, status: 0, ts: 0 };\nconst perRowExceptionsStart = exceptions.length;\n\nraws.forEach((raw, idx) => {\n  summary.rows_read++;\n  const tag = `row${idx}-${djb2(JSON.stringify(raw)).slice(0, 6)}`;\n  const refRaw = getPath(raw, map.order_ref);\n  const statusRaw = getPath(raw, map.status);\n  const tsRaw = getPath(raw, map.event_ts);\n  const idRaw = map.event_id ? getPath(raw, map.event_id) : null;\n\n  if (refRaw == null || String(refRaw).trim() === '') { miss.ref++; summary.rows_rejected++; pushException(tag, tag, 'missing_order_ref', 'Shipment event has no value at the configured order_ref path', map.order_ref, JSON.stringify(Object.keys(raw)), 'Event skipped', 'high'); return; }\n  const orderRef = normalizeOrderRef(refRaw, refCfg);\n  if (statusRaw == null || String(statusRaw).trim() === '') { miss.status++; summary.rows_rejected++; pushException(orderRef, tag, 'missing_event_status', 'Shipment event has no value at the configured status path', map.status, JSON.stringify(Object.keys(raw)), 'Event skipped', 'high'); return; }\n  const ts = toIso(tsRaw);\n  if (!ts) { miss.ts++; summary.rows_rejected++; pushException(orderRef, tag, 'unparseable_event_ts', 'Event timestamp missing or not parseable', tsRaw, null, 'Event skipped -- without a time it cannot be ordered safely', 'high'); return; }\n  const status = mapStatus(statusRaw);\n  if (!status) { summary.rows_rejected++; pushException(orderRef, tag, 'unknown_event_status', 'Event status is not in source_c_field_map_json.status_map or status_map_json', statusRaw, Object.keys({ ...evStatusMap, ...client.statusMap }).join('/'), 'Event skipped; add a mapping to the config and re-run', 'medium'); return; }\n  const tsMs = Date.parse(ts);\n  if (tsMs > nowMs + maxFutureMs) { summary.rows_rejected++; pushException(orderRef, tag, 'future_dated_event', 'Event timestamp is in the future beyond the allowed window', ts, nowIso, 'Event rejected so it cannot freeze the order status', 'high'); return; }\n\n  const semKey = `${orderRef}|${status}|${ts}`;\n  const eventId = idRaw != null && String(idRaw).trim() !== '' ? String(idRaw).trim() : `auto-${djb2(semKey)}`;\n  if (byId.has(eventId)) {\n    const prev = byId.get(eventId);\n    summary.rows_duplicate_ignored++;\n    if (prev.semKey === semKey) pushException(orderRef, eventId, 'duplicate_event_ignored', 'Same shipment event arrived more than once', `${eventId} ${status}@${ts}`, 'first copy kept', 'Duplicate ignored', 'low');\n    else pushException(orderRef, eventId, 'conflicting_duplicate_event', 'Same event id arrived with different content', `${status}@${ts}`, `${prev.status}@${prev.ts}`, 'First copy kept; second ignored -- needs review', 'high');\n    return;\n  }\n  if (bySem.has(semKey)) {\n    summary.rows_duplicate_ignored++;\n    pushException(orderRef, eventId, 'duplicate_event_ignored', 'Same order/status/time already seen under another event id', `${eventId} ${status}@${ts}`, bySem.get(semKey), 'Duplicate ignored', 'low');\n    return;\n  }\n  const ev = { eventId, orderRef, status, ts, tsMs, semKey, statusRaw: String(statusRaw) };\n  byId.set(eventId, ev); bySem.set(semKey, eventId); events.push(ev);\n});\n\n// If a mapped path never resolves in ANY event, the config is wrong -- say so once, with the real keys.\nif (raws.length > 0 && (miss.ref === raws.length || miss.status === raws.length || miss.ts === raws.length)) {\n  exceptions.length = perRowExceptionsStart;\n  const which = miss.ref === raws.length ? 'order_ref' : miss.status === raws.length ? 'status' : 'event_ts';\n  pushException('FILE', 'map-' + which, 'source_c_config_mismatch', `source_c_field_map_json.${which} (\"${map[which]}\") was not found in any event`,\n    map[which], `first event keys: ${JSON.stringify(Object.keys(raws[0]))}`, 'File not processed. Fix the field map, then set the file_runs row back to received', 'high');\n  return [...exceptions, summaryItem({ config_failed: true, note: `field map key \"${which}\" matches nothing in the file` })];\n}\n\n// ---------- existing canonical lines ----------\nconst existingByRef = new Map(); const seenLine = new Set();\nfor (const item of $('Search Existing Canonical For Client').all()) {\n  const f = item.json.fields || item.json;\n  if (!f.canonical_line_id || !f.order_ref || seenLine.has(f.canonical_line_id)) continue;\n  seenLine.add(f.canonical_line_id);\n  const ref = String(f.order_ref).trim().toUpperCase();\n  if (!existingByRef.has(ref)) existingByRef.set(ref, []);\n  existingByRef.get(ref).push({ airtableId: item.json.id, fields: f });\n}\n\nconst byOrder = new Map();\nfor (const ev of events) { if (!byOrder.has(ev.orderRef)) byOrder.set(ev.orderRef, []); byOrder.get(ev.orderRef).push(ev); }\n\n// ---------- pass 2: apply per order in event-time order ----------\nconst canonicalOut = [];\nfor (const [orderRef, evs] of byOrder) {\n  const lines = existingByRef.get(orderRef) || [];\n  if (!lines.length) {\n    summary.rows_review += evs.length;\n    pushException(orderRef, 'order', 'order_only_in_source_c', `${evs.length} shipment event(s) for an order that Source A and Source B never produced`,\n      evs.map(e => `${e.status}@${e.ts}`).join('; '), 'no canonical line', 'No canonical record created from shipment events alone; held for review', 'high');\n    continue;\n  }\n  const live = lines.filter(l => l.fields.intake_status !== 'rejected');\n  if (!live.length) {\n    summary.rows_review += evs.length;\n    pushException(orderRef, 'order', 'event_for_rejected_order', 'Shipment events exist for an order whose lines were all rejected at intake',\n      evs.map(e => `${e.status}@${e.ts}`).join('; '), 'all lines rejected', 'Events not applied', 'medium');\n    continue;\n  }\n\n  // current state = the live line carrying the latest status timestamp (else the first line)\n  const stamped = live.filter(l => l.fields.status_as_of_ts && !isNaN(Date.parse(l.fields.status_as_of_ts)));\n  const base = (stamped.length ? stamped.sort((a, b) => Date.parse(b.fields.status_as_of_ts) - Date.parse(a.fields.status_as_of_ts)) : live)[0].fields;\n  const idsHeld = new Set(live.flatMap(l => String(l.fields.ship_event_ids || '').split(',').map(s => s.trim()).filter(Boolean)));\n  let state = {\n    status: base.order_status ? String(base.order_status).toLowerCase() : null,\n    ts: stamped.length ? Date.parse(base.status_as_of_ts) : null,\n    source: base.status_source || null,\n  };\n  const idsBefore = idsHeld.size;\n  let applied = false, hadConflict = false;\n  const conflictLog = [];\n\n  const sorted = evs.slice().sort((a, b) => a.tsMs - b.tsMs || rank(a.status) - rank(b.status));\n  for (const ev of sorted) {\n    if (idsHeld.has(ev.eventId)) { summary.rows_duplicate_ignored++; continue; }              // already handled in an earlier run\n    const cur = state.status;\n    const stale = state.ts != null && (ev.tsMs < state.ts || (ev.tsMs === state.ts && rank(ev.status) <= rank(cur)));\n    if (stale) {\n      idsHeld.add(ev.eventId); summary.rows_review++;\n      pushException(orderRef, ev.eventId, 'stale_event_ignored', 'Event is older than the status already held; it cannot overwrite the current status',\n        `${ev.status}@${ev.ts}`, `${cur}@${new Date(state.ts).toISOString()}`, 'Event ignored; current status kept', 'medium');\n      continue;\n    }\n    if (cur === 'cancelled' && ev.status !== 'cancelled') {\n      idsHeld.add(ev.eventId); hadConflict = true;\n      conflictLog.push({ field: 'order_status', source_c: `${ev.status}@${ev.ts}`, current: cur, used: cur });\n      pushException(orderRef, ev.eventId, 'event_after_cancellation', 'Shipment event arrived for an order already cancelled (cancelled is terminal)',\n        `${ev.status}@${ev.ts}`, cur, 'Event NOT applied; line flagged conflict for review', 'high');\n      continue;\n    }\n    if (cur && cur !== 'cancelled' && ev.status !== 'cancelled' && rank(ev.status) && rank(cur) && rank(ev.status) < rank(cur)) {\n      idsHeld.add(ev.eventId); hadConflict = true;\n      conflictLog.push({ field: 'order_status', source_c: `${ev.status}@${ev.ts}`, current: cur, used: cur });\n      pushException(orderRef, ev.eventId, 'status_regression_ignored', 'Event would move the order backwards in its lifecycle',\n        `${ev.status}@${ev.ts}`, cur, 'Event NOT applied; line flagged conflict for review', 'medium');\n      continue;\n    }\n    state = { status: ev.status, ts: ev.tsMs, source: 'C' };\n    idsHeld.add(ev.eventId); applied = true;\n  }\n\n  const changed = applied || hadConflict || idsHeld.size > idsBefore;\n  if (!changed) continue;\n  if (hadConflict) summary.rows_conflict++;\n\n  for (const l of live) {\n    const f = l.fields;\n    const srcs = new Set(String(f.sources_seen || 'A').split('+').filter(Boolean)); srcs.add('C');\n    const joined = [...srcs].sort().join('+');\n    const cFields = new Set(String(f.conflict_fields || '').split(',').map(s => s.trim()).filter(Boolean));\n    let cValues = [];\n    try { const p = JSON.parse(f.conflict_values_json || '[]'); cValues = Array.isArray(p) ? p : []; } catch (e) { cValues = []; }\n    if (hadConflict) { cFields.add('order_status'); cValues = cValues.concat(conflictLog); }\n    const out = {\n      _kind: 'canonical', canonical_line_id: f.canonical_line_id, run_id: run.run_id,\n      order_status: state.status || f.order_status || null,\n      source_type: joined, sources_seen: joined,\n      ship_event_ids: [...idsHeld].join(','),\n      intake_status: hadConflict ? 'conflict' : (f.intake_status || 'clean'),\n      conflict_flag: hadConflict || isTrue(f.conflict_flag),\n      conflict_fields: [...cFields].join(','),\n      conflict_values_json: cValues.length ? JSON.stringify(cValues) : '',\n      last_seen_file_id: fileRun.file_id, last_seen_run_id: run.run_id, updated_at: nowIso,\n    };\n    if (state.ts != null) out.status_as_of_ts = new Date(state.ts).toISOString();\n    if (state.source) out.status_source = state.source;\n    canonicalOut.push({ json: out });\n    summary.rows_written++;\n  }\n}\n\nreturn [...canonicalOut, ...exceptions, summaryItem()];\n"
+      },
+      "id": "420a45ae-51fb-4d5c-ab4a-77cc9e244c0c",
+      "name": "Process Shipment Events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "cc17d0dd-8943-4dad-b596-436f60a219de",
+                    "leftValue": "={{ $json._kind }}",
+                    "rightValue": "canonical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "canonical"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "a26cf9e1-afb3-44f7-9f6e-cd2e0cc9daa1",
+                    "leftValue": "={{ $json._kind }}",
+                    "rightValue": "exception",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "exception"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "6c4a85d3-0364-4a8f-833c-fc9e9c7de264",
+                    "leftValue": "={{ $json._kind }}",
+                    "rightValue": "file_summary",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "file_summary"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a54645d2-9fbd-449e-a238-be7c198bdd0d",
+      "name": "Route By Kind",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        2480,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblHO3FBjDzrl8TiR",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "canonical_line_id": "={{ $json.canonical_line_id }}",
+            "run_id": "={{ $json.run_id }}",
+            "order_status": "={{ $json.order_status }}",
+            "status_as_of_ts": "={{ $json.status_as_of_ts }}",
+            "status_source": "={{ $json.status_source }}",
+            "ship_event_ids": "={{ $json.ship_event_ids }}",
+            "source_type": "={{ $json.source_type }}",
+            "sources_seen": "={{ $json.sources_seen }}",
+            "intake_status": "={{ $json.intake_status }}",
+            "conflict_flag": "={{ $json.conflict_flag }}",
+            "conflict_fields": "={{ $json.conflict_fields }}",
+            "conflict_values_json": "={{ $json.conflict_values_json }}",
+            "last_seen_file_id": "={{ $json.last_seen_file_id }}",
+            "last_seen_run_id": "={{ $json.last_seen_run_id }}",
+            "updated_at": "={{ $json.updated_at }}"
+          },
+          "matchingColumns": [
+            "canonical_line_id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "canonical_line_id",
+              "displayName": "canonical_line_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_type",
+              "displayName": "source_type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "order_status",
+              "displayName": "order_status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "intake_status",
+              "displayName": "intake_status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conflict_flag",
+              "displayName": "conflict_flag",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conflict_fields",
+              "displayName": "conflict_fields",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conflict_values_json",
+              "displayName": "conflict_values_json",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sources_seen",
+              "displayName": "sources_seen",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_seen_file_id",
+              "displayName": "last_seen_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_seen_run_id",
+              "displayName": "last_seen_run_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status_as_of_ts",
+              "displayName": "status_as_of_ts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status_source",
+              "displayName": "status_source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ship_event_ids",
+              "displayName": "ship_event_ids",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "aa734f37-c1d3-4491-a07b-bd1a433bb694",
+      "name": "Upsert Canonical Line",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2704,
+        -32
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblGP2IbDj184Z3j9",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "exception_id": "={{ $json.exception_id }}",
+            "run_id": "={{ $json.run_id }}",
+            "client_code": "={{ $json.client_code }}",
+            "source_type": "={{ $json.source_type }}",
+            "source_file_id": "={{ $json.source_file_id }}",
+            "severity": "={{ $json.severity }}",
+            "created_at": "={{ $json.created_at }}",
+            "order_ref": "={{ $json.order_ref }}",
+            "line_no": "={{ $json.line_no }}",
+            "issue_type": "={{ $json.issue_type }}",
+            "description": "={{ $json.description }}",
+            "value_seen": "={{ $json.value_seen }}",
+            "value_alternative": "={{ $json.value_alternative }}",
+            "action_taken": "={{ $json.action_taken }}"
+          },
+          "matchingColumns": [
+            "exception_id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "exception_id",
+              "displayName": "exception_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "client_code",
+              "displayName": "client_code",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_type",
+              "displayName": "source_type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_file_id",
+              "displayName": "source_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "order_ref",
+              "displayName": "order_ref",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "line_no",
+              "displayName": "line_no",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "issue_type",
+              "displayName": "issue_type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "value_seen",
+              "displayName": "value_seen",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "value_alternative",
+              "displayName": "value_alternative",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "action_taken",
+              "displayName": "action_taken",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "resolved",
+              "displayName": "resolved",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "cce24947-e2ec-4594-a65f-932dccb2e8f9",
+      "name": "Upsert Exception",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2704,
+        128
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblbpyvuuSUfYJXIX",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.file_run_id }}",
+            "run_id": "={{ $('Set Run Context').first().json.run_id }}",
+            "rows_read": "={{ $json.rows_read }}",
+            "rows_written": "={{ $json.rows_written }}",
+            "rows_rejected": "={{ $json.rows_rejected }}",
+            "rows_duplicate_ignored": "={{ $json.rows_duplicate_ignored }}",
+            "rows_conflict": "={{ $json.rows_conflict }}",
+            "rows_review": "={{ $json.rows_review }}",
+            "status": "={{ ($json.config_failed || !($json.rows_read > 0)) ? 'parse_failed' : 'parsed' }}",
+            "error_summary": "={{ $json.note || '' }}",
+            "parsed_at": "={{ $now.toUTC().toISO() }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "file_key",
+              "displayName": "file_key",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "client_code",
+              "displayName": "client_code",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_type",
+              "displayName": "source_type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mime_type",
+              "displayName": "mime_type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "size_bytes",
+              "displayName": "size_bytes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "modified_time",
+              "displayName": "modified_time",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "md5_checksum",
+              "displayName": "md5_checksum",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "is_revision",
+              "displayName": "is_revision",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error_summary",
+              "displayName": "error_summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_read",
+              "displayName": "rows_read",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_written",
+              "displayName": "rows_written",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_rejected",
+              "displayName": "rows_rejected",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_duplicate_ignored",
+              "displayName": "rows_duplicate_ignored",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_conflict",
+              "displayName": "rows_conflict",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_review",
+              "displayName": "rows_review",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "parsed_at",
+              "displayName": "parsed_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "5315584b-d88e-4996-932e-d1ffd09d7122",
+      "name": "Update File Run Status",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2704,
+        336
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "c95fcf37-0cd3-4302-b6b1-f22906e951b6",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2928,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblbpyvuuSUfYJXIX",
+          "mode": "id"
+        },
+        "filterByFormula": "={{ '{source_type}=\"source_c\"' }}",
+        "options": {}
+      },
+      "id": "eacf40c7-1cb6-408f-9cce-8e47e9c6733c",
+      "name": "Reload Processed File Runs",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1712,
+        400
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aggregate this run's Source C results into one run_summary row.\n// Writes NOTHING when no file was processed (the schedule fires every 10 minutes; empty runs are noise).\nconst run = $('Set Run Context').first().json;\nconst seen = new Set();\nconst rows = $input.all().map(i => i.json).map(j => ({ id: j.id, ...(j.fields || j) }))\n  .filter(f => f.run_id === run.run_id && f.source_type === 'source_c')\n  .filter(f => { const k = f.id || f.file_key || f.file_id; if (seen.has(k)) return false; seen.add(k); return true; });\nif (!rows.length) return [];\nconst sum = (k) => rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);\nconst clients = [...new Set(rows.map(r => r.client_code))];\nconst failed = rows.filter(r => r.status === 'parse_failed').length;\nreturn [{ json: {\n  run_id: run.run_id, stage: 'apply_source_c', execution_mode: run.execution_mode, started_at: run.started_at,\n  finished_at: new Date().toISOString(), status: failed ? 'apply_complete_with_failures' : 'apply_complete',\n  active_clients: clients.length, files_listed: rows.length, files_new: 0, files_already_received: 0, files_unrecognised: 0,\n  rows_read: sum('rows_read'), rows_written: sum('rows_written'), rows_rejected: sum('rows_rejected'),\n  rows_duplicate_ignored: sum('rows_duplicate_ignored'), rows_conflict: sum('rows_conflict'),\n  notes: `Applied ${rows.length} Source C file(s) for ${clients.join(', ')}; ${sum('rows_review')} event(s) held for review` + (failed ? `; ${failed} file(s) failed -- see file_runs.error_summary` : ''),\n} }];\n"
+      },
+      "id": "6fbfcc26-be9c-40c0-9aaf-c0de2b029d40",
+      "name": "Summarise Shipment Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl3TVXyNF8mVlRhU",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_id": "={{ $json.run_id }}",
+            "stage": "={{ $json.stage }}",
+            "execution_mode": "={{ $json.execution_mode }}",
+            "started_at": "={{ $json.started_at }}",
+            "finished_at": "={{ $json.finished_at }}",
+            "status": "={{ $json.status }}",
+            "active_clients": "={{ $json.active_clients }}",
+            "files_listed": "={{ $json.files_listed }}",
+            "files_new": "={{ $json.files_new }}",
+            "files_already_received": "={{ $json.files_already_received }}",
+            "files_unrecognised": "={{ $json.files_unrecognised }}",
+            "notes": "={{ $json.notes }}",
+            "rows_read": "={{ $json.rows_read }}",
+            "rows_written": "={{ $json.rows_written }}",
+            "rows_rejected": "={{ $json.rows_rejected }}",
+            "rows_duplicate_ignored": "={{ $json.rows_duplicate_ignored }}",
+            "rows_conflict": "={{ $json.rows_conflict }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_mode",
+              "displayName": "execution_mode",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "active_clients",
+              "displayName": "active_clients",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "files_listed",
+              "displayName": "files_listed",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "files_new",
+              "displayName": "files_new",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "files_already_received",
+              "displayName": "files_already_received",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "files_unrecognised",
+              "displayName": "files_unrecognised",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_read",
+              "displayName": "rows_read",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_written",
+              "displayName": "rows_written",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_rejected",
+              "displayName": "rows_rejected",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_duplicate_ignored",
+              "displayName": "rows_duplicate_ignored",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_conflict",
+              "displayName": "rows_conflict",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7f6dba5f-6faa-4b8e-8110-cf8856b1896b",
+      "name": "Write Run Summary",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        400
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "content": "## Module 4 -- Source C Shipment Events\nApplies shipment events to canonical_lines. Order of arrival is ignored: events are de-duplicated and applied in EVENT-TIME order. A stale late event can never overwrite a newer status.\n\n**Reads:** client_config (source_c_field_map_json), file_runs (source_type=source_c, status=received), canonical_lines.\n**Writes:** canonical_lines (status fields only), exceptions, file_runs, run_summary.\n**Does not:** create canonical lines, touch prices/quantities, or calculate anything (Module 5/6).",
+        "height": 260,
+        "width": 520
+      },
+      "id": "6dcd73af-6344-4328-94d8-df82ebb419c7",
+      "name": "Note Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Status rules (state these in the write-up)\n1. Newest EVENT TIME wins, never arrival order.\n2. Duplicates ignored + logged (low).\n3. Stale event -> stale_event_ignored, status kept.\n4. Cancelled is terminal -> event_after_cancellation (high), flagged conflict.\n5. No backwards moves (shipped after delivered) -> status_regression_ignored.\n6. Future-dated events rejected.\n7. Orders only in C -> order_only_in_source_c (high); never create lines.\nEvery ignored event has an Exceptions row with both values.",
+        "height": 300,
+        "width": 520
+      },
+      "id": "2c50e46b-f634-47c4-a099-77ead8bb54d3",
+      "name": "Note Rules",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        464,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before first run\n1. Add 3 fields to canonical_lines: status_as_of_ts, status_source, ship_event_ids (text).\n2. Fill client_config.source_c_field_map_json for MERIDIAN (see guide).\n3. Select Airtable + Drive credentials, confirm table IDs in Set Environment Config.\n4. Test with Manual Trigger on the one shipment file.\nIf the file fails (parse_failed), fix config then set its file_runs.status back to 'received'.",
+        "height": 240,
+        "width": 520
+      },
+      "id": "817ba07e-aaf5-4c47-816a-875215f9192c",
+      "name": "Note Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -256
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Environment Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger Every 10 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Set Environment Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Environment Config": {
+      "main": [
+        [
+          {
+            "node": "Set Run Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Run Context": {
+      "main": [
+        [
+          {
+            "node": "Load Client Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Client Config": {
+      "main": [
+        [
+          {
+            "node": "Build Client Routes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Client Routes": {
+      "main": [
+        [
+          {
+            "node": "Load Pending Source C File Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Pending Source C File Runs": {
+      "main": [
+        [
+          {
+            "node": "Has Pending Source C Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Pending Source C Files": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Pending Files",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Pending Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Pending Files": {
+      "main": [
+        [
+          {
+            "node": "Reload Processed File Runs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download File From Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File From Drive": {
+      "main": [
+        [
+          {
+            "node": "Parse Source C JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Source C JSON": {
+      "main": [
+        [
+          {
+            "node": "Search Existing Canonical For Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Existing Canonical For Client": {
+      "main": [
+        [
+          {
+            "node": "Process Shipment Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Shipment Events": {
+      "main": [
+        [
+          {
+            "node": "Route By Kind",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Kind": {
+      "main": [
+        [
+          {
+            "node": "Upsert Canonical Line",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert Exception",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update File Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Canonical Line": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Exception": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Update File Run Status": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Pending Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reload Processed File Runs": {
+      "main": [
+        [
+          {
+            "node": "Summarise Shipment Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise Shipment Run": {
+      "main": [
+        [
+          {
+            "node": "Write Run Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7bd10bba-c98a-4f5f-8365-432943bbe681",
+  "meta": {
+    "instanceId": "c2210175c3188974f039fad625a8e9302def00f534d827895961cecac613c052"
+  },
+  "nodeGroups": [],
+  "id": "zBScVcCQJF31xsAC",
+  "tags": [
+    {
+      "updatedAt": "2026-09-03T13:16:21.602Z",
+      "createdAt": "2026-09-03T13:16:21.602Z",
+      "id": "dOzLdyFHHzAmwacZ",
+      "name": "concept-project"
+    }
+  ]
+}

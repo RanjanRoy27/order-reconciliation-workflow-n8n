@@ -1,0 +1,139 @@
+{
+  "page": 1,
+  "total_pages": 1,
+  "orders": [
+    {
+      "reference": "mrd401",
+      "placed_at": "2026-04-02T09:14:00Z",
+      "account": {
+        "name": "Acme Ltd."
+      },
+      "owner": "R. Haque",
+      "status": "confirmed",
+      "items": [
+        {
+          "sku": "MRD-4471-B",
+          "qty": 12,
+          "unit_price": 410.0
+        },
+        {
+          "sku": "MRD-2210-A",
+          "qty": 8,
+          "unit_price": 95.0
+        }
+      ]
+    },
+    {
+      "reference": "mrd418",
+      "placed_at": "2026-04-09T09:14:00Z",
+      "account": {
+        "name": "Acme Ltd."
+      },
+      "owner": "R. Haque",
+      "status": "confirmed",
+      "items": [
+        {
+          "sku": "MRD-8850-A",
+          "qty": 26,
+          "unit_price": 500.0
+        }
+      ]
+    },
+    {
+      "reference": "mrd413",
+      "placed_at": "2026-04-07T09:14:00Z",
+      "account": {
+        "name": "Vertex Engineering"
+      },
+      "owner": "T. Lindqvist",
+      "status": "confirmed",
+      "items": [
+        {
+          "sku": "MRD-5590-C",
+          "qty": 25,
+          "unit_price": 210.0
+        }
+      ]
+    },
+    {
+      "reference": "mrd416",
+      "placed_at": "2026-04-08T09:14:00Z",
+      "account": {
+        "name": "Nordwind GmbH"
+      },
+      "owner": "S. Ahmed",
+      "status": "confirmed",
+      "items": [
+        {
+          "sku": "MRD-9910-A",
+          "qty": 22,
+          "unit_price": 172.0
+        }
+      ]
+    },
+    {
+      "reference": "mrd440",
+      "placed_at": "2026-04-10T09:14:00Z",
+      "account": {
+        "name": "Kestrel Plant Ltd"
+      },
+      "owner": "R. Haque",
+      "status": "confirmed",
+      "items": [
+        {
+          "sku": "MRD-3320-C",
+          "qty": 64,
+          "unit_price": 47.0
+        }
+      ]
+    },
+    {
+      "reference": "mrd423",
+      "placed_at": "2026-04-14T09:14:00Z",
+      "account": {
+        "name": "Baltic Machinery"
+      },
+      "owner": "R. Haque",
+      "status": "confirmed",
+      "items": [
+        {
+          "sku": "MRD-7750-A",
+          "qty": 16,
+          "unit_price": 1250.0
+        }
+      ]
+    },
+    {
+      "reference": "mrd425",
+      "placed_at": "2026-04-15T09:14:00Z",
+      "account": {
+        "name": "Baltic Machinery"
+      },
+      "owner": "S. Ahmed",
+      "status": "confirmed",
+      "items": [
+        {
+          "sku": "MRD-9980-D",
+          "qty": 4,
+          "unit_price": 4600.0
+        }
+      ]
+    },
+    {
+      "reference": "mrd426",
+      "placed_at": "2026-04-16T09:14:00Z",
+      "account": {
+        "name": "O'Brien Ltd"
+      },
+      "owner": "R. Haque",
+      "status": "confirmed",
+      "items": [
+        {
+          "sku": "MRD-5525-A",
+          "qty": 13,
+          "unit_price": 1980.0
+        }
+      ]
+    }
+  ]
+}

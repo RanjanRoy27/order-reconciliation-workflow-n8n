@@ -1,0 +1,1685 @@
+{
+  "name": "Order Reconciliation | 05 Calculate Orders",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "653da02b-5e17-4fed-92a2-6ca0a848c4b5",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 6,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "f4b16de7-6002-4201-b1d8-05014b888318",
+      "name": "Schedule Trigger Daily 0630",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "550e9b7b-fd0e-4838-ad97-4c258a428cee",
+              "name": "airtable_base_id",
+              "value": "app8Byk1L9nz8FRXa",
+              "type": "string"
+            },
+            {
+              "id": "daf78b18-89e3-46eb-bf9b-4f93ba964ccb",
+              "name": "tbl_client_config",
+              "value": "tblTRwLMCOvOVPNr2",
+              "type": "string"
+            },
+            {
+              "id": "c50be9ca-cd88-4bf0-ad74-2f6f6c46a434",
+              "name": "tbl_file_runs",
+              "value": "tblbpyvuuSUfYJXIX",
+              "type": "string"
+            },
+            {
+              "id": "4e136a12-d322-4b5b-babe-9ed0c3e80b47",
+              "name": "tbl_canonical_lines",
+              "value": "tblHO3FBjDzrl8TiR",
+              "type": "string"
+            },
+            {
+              "id": "3f877c5d-febf-4b39-bd35-7daebf739588",
+              "name": "tbl_exceptions",
+              "value": "tblGP2IbDj184Z3j9",
+              "type": "string"
+            },
+            {
+              "id": "1a33e3d5-309e-4966-94a5-3ef71c4f78ad",
+              "name": "tbl_run_summary",
+              "value": "tbl3TVXyNF8mVlRhU",
+              "type": "string"
+            },
+            {
+              "id": "1e4a9a37-aab9-4a6e-9705-185182209633",
+              "name": "tbl_fx_rates",
+              "value": "PASTE_TABLE_ID_HERE",
+              "type": "string"
+            },
+            {
+              "id": "79bb9b5c-141e-4a54-b3cd-3fb31ddc9580",
+              "name": "tbl_customers",
+              "value": "PASTE_TABLE_ID_HERE",
+              "type": "string"
+            },
+            {
+              "id": "6b1af6e2-5b78-4647-a3f9-ab6432034a5c",
+              "name": "tbl_order_results",
+              "value": "PASTE_TABLE_ID_HERE",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2a51373-e547-4720-91e6-cea51d41d515",
+      "name": "Set Environment Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69d3ab2a-6fdf-4dfa-aaad-399392aa5d7c",
+              "name": "run_id",
+              "value": "={{ 'RUN-' + $now.toUTC().toFormat('yyyyLLdd-HHmmss') + '-' + ($execution.id || 'local') }}",
+              "type": "string"
+            },
+            {
+              "id": "eb24cce1-e4e6-4ce4-bbca-16705baba6f1",
+              "name": "started_at",
+              "value": "={{ $now.toUTC().toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "e8e76b10-bbc2-49f7-b4a1-c58b1e04eee8",
+              "name": "execution_mode",
+              "value": "={{ $execution.mode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "06c7dd3c-9d5d-4ee2-be98-482e5f8b244c",
+      "name": "Set Run Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblTRwLMCOvOVPNr2",
+          "mode": "id"
+        },
+        "filterByFormula": "=AND({active}=1)",
+        "options": {}
+      },
+      "id": "4866c515-8eb0-4596-8c5f-2a2756ddf0de",
+      "name": "Load Client Config",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        288
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Active client_config rows -> lookup keyed by client_code, with everything Module 5 needs.\n// Bad JSON degrades per client (logged in config_problems); other clients still run.\nconst run = $('Set Run Context').first().json;\nconst rows = $input.all().map(i => i.json).map(j => j.fields || j).filter(f => f && f.client_code);\nconst clients = [], problems = [];\nfor (const f of rows) {\n  const code = String(f.client_code).trim().toUpperCase();\n  const parse = (raw, label, fallback) => {\n    if (!raw || !String(raw).trim()) return fallback;\n    try { return JSON.parse(raw); } catch (e) { problems.push(`${code}: ${label} is not valid JSON (${e.message})`); return null; }\n  };\n  const bandsRaw = parse(f.discount_bands_json, 'discount_bands_json', null);\n  let bands = null;\n  if (Array.isArray(bandsRaw) && bandsRaw.length) {\n    bands = bandsRaw.map(b => ({ from: Number(b.from), pct: Number(b.pct) })).sort((a, b) => a.from - b.from);\n    if (bands.some(b => !Number.isFinite(b.from) || !Number.isFinite(b.pct)) || bands[0].from !== 0) {\n      problems.push(`${code}: discount_bands_json must be [{\"from\":0,\"pct\":0},...] with numeric values and a band starting at 0`); bands = null;\n    }\n  } else if (bandsRaw !== null) problems.push(`${code}: discount_bands_json must be a non-empty JSON array`);\n  const threshold = Number(f.approval_threshold_eur);\n  if (!Number.isFinite(threshold) || threshold <= 0) problems.push(`${code}: approval_threshold_eur missing or not a positive number`);\n  const opts = parse(f.calc_options_json, 'calc_options_json', {}) || {};\n  clients.push({\n    client_code: code, client_name: f.client_name || code, bands,\n    approvalThreshold: Number.isFinite(threshold) && threshold > 0 ? threshold : null,\n    options: {\n      fx_api_url: opts.fx_api_url || 'https://api.frankfurter.app',\n      approval_basis: opts.approval_basis || 'total_eur',   // total_eur | net_eur | subtotal_eur\n      credit_basis: opts.credit_basis || 'total_eur',       // total_eur | net_eur\n      max_fx_gap_days: Number(opts.max_fx_gap_days) || 7,\n      credit_check: String(opts.credit_check || 'on').toLowerCase() === 'off' ? 'off' : 'on',   // 'off' for clients with no customers file\n    },\n  });\n}\nreturn [{ json: { run_id: run.run_id, clients, config_problems: problems } }];\n"
+      },
+      "id": "02faae0f-d87c-4d8f-b84e-fef0186a959d",
+      "name": "Build Client Routes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblHO3FBjDzrl8TiR",
+          "mode": "id"
+        },
+        "filterByFormula": "=LEN({order_ref})>0",
+        "options": {}
+      },
+      "id": "917d435a-40ad-4c2f-aac1-7b363c0b1525",
+      "name": "Load Canonical Lines",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        288
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "={{ $('Set Environment Config').first().json.tbl_customers }}",
+          "mode": "id"
+        },
+        "filterByFormula": "",
+        "options": {}
+      },
+      "id": "75934e30-a851-4f41-90b4-b20eda8b51b4",
+      "name": "Load Customers",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1344,
+        288
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "={{ $('Set Environment Config').first().json.tbl_fx_rates }}",
+          "mode": "id"
+        },
+        "filterByFormula": "",
+        "options": {}
+      },
+      "id": "5121fcb4-9820-4d26-ad93-06ee9366c860",
+      "name": "Load FX Cache",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1568,
+        288
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Find the (order date, currency) pairs that need an EUR rate, skip those already cached in fx_rates,\n// fetch the rest from Frankfurter ONE PAIR AT A TIME with retries, and validate every response.\n// Rate used = the rate published on or before the order date (weekends/holidays fall back to the last\n// published rate; Frankfurter reports the date it actually used, which we store as rate_date).\n// NEVER falls back to today's rate or to 1.0: a pair that cannot be fetched stays missing and the\n// affected orders are held as fx_unavailable by the next node.\nconst ctx = $('Build Client Routes').first().json;\nconst active = new Set(ctx.clients.map(c => c.client_code));\nconst api = (ctx.clients[0] && ctx.clients[0].options.fx_api_url) || 'https://api.frankfurter.app';\nconst maxGap = Math.max(...ctx.clients.map(c => c.options.max_fx_gap_days), 7);\nconst isoDay = /^\\d{4}-\\d{2}-\\d{2}$/;\nconst sleep = (ms) => new Promise(r => setTimeout(r, ms));\nconst dayDiff = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);\n\nconst cached = new Set();\nfor (const it of $('Load FX Cache').all()) {\n  const f = it.json.fields || it.json;\n  if (f && f.fx_key && Number(f.rate_to_eur) > 0) cached.add(String(f.fx_key));\n}\nconst needed = new Map();\nfor (const it of $('Load Canonical Lines').all()) {\n  const f = it.json.fields || it.json;\n  if (!f || !f.canonical_line_id || !active.has(String(f.client_code).toUpperCase()) || f.intake_status === 'rejected') continue;\n  const ccy = String(f.currency || '').trim().toUpperCase(), d = String(f.order_date_iso || '').slice(0, 10);\n  if (!/^[A-Z]{3}$/.test(ccy) || ccy === 'EUR' || !isoDay.test(d)) continue;\n  needed.set(`${d}|${ccy}`, { d, ccy });\n}\nconst out = [];\nlet consecutiveFailures = 0, fetched = 0, failed = 0;\nfor (const [key, { d, ccy }] of needed) {\n  if (cached.has(key)) continue;\n  if (consecutiveFailures >= 3) { failed++; out.push({ json: { _kind: 'fx_failure', fx_key: key, error: 'skipped: rate API appears unavailable (3 consecutive failures)' } }); continue; }\n  let lastErr = '', ok = false;\n  for (let attempt = 1; attempt <= 3 && !ok; attempt++) {\n    try {\n      const body = await this.helpers.httpRequest({ method: 'GET', url: `${api}/${d}`, qs: { from: ccy, to: 'EUR' }, json: true, timeout: 15000 });\n      const rate = body && body.rates ? Number(body.rates.EUR) : NaN;\n      const rateDate = body && typeof body.date === 'string' ? body.date : '';\n      if (!Number.isFinite(rate) || rate <= 0) throw Object.assign(new Error('unexpected response shape: no positive rates.EUR'), { retry: true });\n      if (!isoDay.test(rateDate) || dayDiff(d, rateDate) < 0 || dayDiff(d, rateDate) > maxGap) throw Object.assign(new Error(`rate date \"${rateDate}\" is not within ${maxGap} days on/before ${d}`), { retry: false });\n      out.push({ json: { _kind: 'fx_rate', fx_key: key, requested_date: d, currency: ccy, rate_to_eur: rate, rate_date: rateDate, source: 'frankfurter', fetched_at: new Date().toISOString() } });\n      ok = true; fetched++; consecutiveFailures = 0;\n    } catch (e) {\n      const code = e.httpCode || e.statusCode || (e.response && e.response.status);\n      lastErr = `${code ? 'HTTP ' + code + ': ' : ''}${e.message || e}`;\n      const retryable = e.retry !== false && (!code || code === 429 || code >= 500);\n      if (!retryable) break;\n      if (attempt < 3) await sleep(1000 * attempt);\n    }\n  }\n  if (!ok) { failed++; consecutiveFailures++; out.push({ json: { _kind: 'fx_failure', fx_key: key, error: lastErr } }); }\n}\nout.push({ json: { _kind: 'fx_meta', pairs_needed: needed.size, pairs_cached: [...needed.keys()].filter(k => cached.has(k)).length, fetched, failed } });\nreturn out;\n"
+      },
+      "id": "e2b4df61-462b-445a-b2cf-e3ea883c17ea",
+      "name": "Fetch Missing FX Rates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0ae6eccc-580f-4cb4-9cc6-de935954c845",
+              "leftValue": "={{ $json._kind }}",
+              "rightValue": "fx_rate",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        176
+      ],
+      "id": "81966329-3798-4aaf-8fc8-fb2c50938dcb",
+      "name": "Is FX Rate"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "={{ $('Set Environment Config').first().json.tbl_fx_rates }}",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fx_key": "={{ $json.fx_key }}",
+            "requested_date": "={{ $json.requested_date }}",
+            "currency": "={{ $json.currency }}",
+            "rate_to_eur": "={{ $json.rate_to_eur }}",
+            "rate_date": "={{ $json.rate_date }}",
+            "source": "={{ $json.source }}",
+            "fetched_at": "={{ $json.fetched_at }}"
+          },
+          "matchingColumns": [
+            "fx_key"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "fx_key",
+              "displayName": "fx_key",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "requested_date",
+              "displayName": "requested_date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rate_to_eur",
+              "displayName": "rate_to_eur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rate_date",
+              "displayName": "rate_date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fetched_at",
+              "displayName": "fetched_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "dc451c04-8a8a-404b-9947-6342be5eea16",
+      "name": "Upsert FX Rate",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2240,
+        176
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// MODULE 5 -- per-order calculations. Fully recomputed from canonical_lines every run (idempotent upsert).\n//\n// ORDER OF OPERATIONS (state in write-up)\n//  1. subtotal_original = sum(quantity x unit_price) over the order's lines, rounded to 2dp.\n//  2. subtotal_eur = round2(subtotal_original x fx_rate)   [rate = ECB rate for the ORDER DATE;\n//     weekend/holiday -> last published rate before it; EUR orders use 1].\n//  3. discount_pct = band for the EUR subtotal (client_config.discount_bands_json, \"from\" inclusive);\n//     discount_eur = round2(subtotal_eur x pct/100); net_eur = subtotal_eur - discount_eur.\n//  4. vat_eur = round2(net_eur x vat_rate)  (VAT is applied AFTER discount); total_eur = net_eur + vat_eur.\n//  5. cost_eur = round2(sum(quantity x cost_price) x fx_rate); margin_eur = net_eur - cost_eur;\n//     margin_pct = round2(margin_eur / net_eur x 100)  (margin on discounted revenue, before VAT).\n//  6. Credit check, per customer, chronologically: hold if outstanding + earlier accepted orders + this\n//     order's credit basis (default total_eur) > credit_limit. Held orders do not consume credit.\n//  7. Approval: order value (default total_eur) > approval_threshold_eur -> pending_approval.\n// ROUNDING: half away from zero, 2 decimals, applied once at each reported money field above.\n//  Components are rounded first and totals are built from the rounded components, so every row foots.\n// NOTHING IS GUESSED: an order that cannot be priced exactly is status needs_review / fx_unavailable\n//  with blank amounts and an exception row -- never a plausible-looking wrong number.\n\nfunction round2(x) { if (x === null || x === undefined || !Number.isFinite(x)) return null; const s = x < 0 ? -1 : 1; return s * Math.round(Math.abs(x) * 100 + 1e-7) / 100; }\nfunction num(v) { if (v === undefined || v === null || v === '') return null; const n = parseFloat(String(v).replace(/,/g, '')); return Number.isFinite(n) ? n : null; }\nconst LEGAL = new Set(['ltd', 'limited', 'gmbh', 'ag', 'inc', 'llc', 'plc', 'bv', 'sa', 'sas', 'srl', 'spa', 'co', 'corp', 'oy', 'ab', 'as', 'kg', 'nv']);\nfunction normName(s) {\n  let t = String(s || '').normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, '').replace(/\\s+/g, ' ').trim();\n  const parts = t.split(' ').filter(Boolean);\n  while (parts.length > 1 && LEGAL.has(parts[parts.length - 1])) parts.pop();\n  return parts.join(' ');\n}\nconst domainOf = (e) => { const m = String(e || '').toLowerCase().match(/@([^@\\s]+)$/); return m ? m[1] : ''; };\nconst isTrue = (v) => v === true || v === 'true' || v === 1 || v === '1' || v === 'checked';\n\nconst ctx = $('Build Client Routes').first().json;\nconst run = $('Set Run Context').first().json;\nconst nowIso = new Date().toISOString();\nconst clients = new Map(ctx.clients.map(c => [c.client_code, c]));\nconst out = [];\nconst T = { orders: 0, calculated: 0, hold_credit: 0, pending_approval: 0, cancelled: 0, needs_review: 0, fx_unavailable: 0, skipped_all_rejected: 0, lines_read: 0 };\n\nfunction exc(client, orderRef, issueType, description, seen, alt, action, severity) {\n  out.push({ json: { _kind: 'exception', exception_id: `${client}|${orderRef}||${issueType}`, run_id: run.run_id, client_code: client, source_type: 'calc',\n    source_file_id: '', order_ref: orderRef, line_no: '', issue_type: issueType, description,\n    value_seen: seen == null ? '' : String(seen), value_alternative: alt == null ? '' : String(alt), action_taken: action, severity, created_at: nowIso } });\n}\nfor (const p of ctx.config_problems || []) exc('CONFIG', 'CONFIG', 'config_problem', p, p, '', 'Fix client_config; affected client skipped', 'high');\n\n// ---- FX rates: cache + freshly fetched ----\nconst fx = new Map(); const fxFail = new Map();\nfor (const it of $('Load FX Cache').all()) { const f = it.json.fields || it.json; if (f && f.fx_key && Number(f.rate_to_eur) > 0) fx.set(String(f.fx_key), { rate: Number(f.rate_to_eur), rate_date: f.rate_date || '' }); }\nfor (const it of $('Fetch Missing FX Rates').all()) {\n  const j = it.json;\n  if (j._kind === 'fx_rate') fx.set(j.fx_key, { rate: Number(j.rate_to_eur), rate_date: j.rate_date });\n  else if (j._kind === 'fx_failure') fxFail.set(j.fx_key, j.error);\n}\n\n// ---- customers (credit file) ----\nconst custBy = new Map();   // client -> { byName: Map, byDomain: Map, count }\nlet customerRows = 0;\nfor (const it of $('Load Customers').all()) {\n  const f = it.json.fields || it.json;\n  if (!f || !f.customer_name) continue;\n  const code = String(f.client_code || '').toUpperCase(); if (!code) continue;\n  if (!custBy.has(code)) custBy.set(code, { byName: new Map(), byDomain: new Map(), count: 0 });\n  const c = custBy.get(code); const rec = { name: f.customer_name, limit: num(f.credit_limit), outstanding: num(f.outstanding_balance) || 0 };\n  c.byName.set(normName(f.customer_name), rec); if (f.email_domain) c.byDomain.set(String(f.email_domain).toLowerCase(), rec); c.count++; customerRows++;\n}\n\n// ---- group canonical lines into orders ----\nconst orders = new Map(); const seenLine = new Set();\nfor (const it of $('Load Canonical Lines').all()) {\n  const f = it.json.fields || it.json;\n  if (!f || !f.canonical_line_id || !f.order_ref || seenLine.has(f.canonical_line_id)) continue;\n  const code = String(f.client_code || '').toUpperCase(); if (!clients.has(code)) continue;\n  seenLine.add(f.canonical_line_id); T.lines_read++;\n  const key = `${code}|${String(f.order_ref).trim().toUpperCase()}`;\n  if (!orders.has(key)) orders.set(key, { code, ref: String(f.order_ref).trim().toUpperCase(), lines: [] });\n  orders.get(key).lines.push(f);\n}\n\nconst results = [];\nfor (const o of orders.values()) {\n  const client = clients.get(o.code);\n  const eligible = o.lines.filter(l => l.intake_status !== 'rejected');\n  const rejectedN = o.lines.length - eligible.length;\n  if (!eligible.length) { T.skipped_all_rejected++; continue; }       // fully rejected at intake: already in Exceptions\n  T.orders++;\n  const first = eligible[0];\n  const srcs = new Set(); eligible.forEach(l => String(l.sources_seen || '').split('+').filter(Boolean).forEach(s => srcs.add(s)));\n  const r = { order_key: `${o.code}|${o.ref}`, client_code: o.code, order_ref: o.ref, order_date_iso: String(first.order_date_iso || '').slice(0, 10) || null,\n    customer_name_clean: eligible.map(l => l.customer_name_clean).find(Boolean) || null, currency: null,\n    subtotal_original: null, fx_rate_used: null, fx_rate_date: null, subtotal_eur: null, discount_pct: null, discount_eur: null, net_eur: null,\n    vat_rate: null, vat_eur: null, total_eur: null, cost_eur: null, margin_eur: null, margin_pct: null,\n    credit_check: 'hold', credit_limit: null, credit_balance_before: null, sources_seen: [...srcs].sort().join('+'),\n    conflict_flag: eligible.some(l => isTrue(l.conflict_flag)) ? 'yes' : 'no', status: null, approval_required: 'no',\n    sales_rep: first.sales_rep || null, split_rep: first.split_rep || null, split_pct: num(first.split_pct), line_count: eligible.length,\n    email_domain: domainOf(first.customer_email_clean), calc_run_id: run.run_id, calculated_at: nowIso, notes: '', _client: client };\n  const block = (status, issue, desc, seen, alt, sev = 'high') => { r.status = status; r.notes = issue; exc(o.code, o.ref, issue, desc, seen, alt, 'Order not calculated; amounts left blank', sev); };\n\n  const cancelled = eligible.some(l => String(l.order_status || '').toLowerCase() === 'cancelled');\n  const ccys = new Set(eligible.map(l => String(l.currency || '').trim().toUpperCase()));\n  const vats = new Set(eligible.map(l => String(num(l.vat_rate))));\n  const dates = new Set(eligible.map(l => String(l.order_date_iso || '').slice(0, 10)));\n  const unpriceable = eligible.filter(l => num(l.quantity) === null || num(l.unit_price) === null);\n\n  if (rejectedN > 0) block('needs_review', 'order_incomplete_rejected_line', `${rejectedN} line(s) of this order were rejected at intake, so any total would be understated`, `${rejectedN} rejected of ${o.lines.length}`, '', 'high');\n  else if (unpriceable.length) block('needs_review', 'order_unpriceable', 'A line has no usable quantity or unit_price (for example a conflict that blanked the field)', unpriceable.map(l => `${l.canonical_line_id}`).join('; '), '', 'high');\n  else if (ccys.size !== 1 || !/^[A-Z]{3}$/.test([...ccys][0])) block('needs_review', ccys.size > 1 ? 'order_mixed_currency' : 'order_currency_missing', 'Order lines do not share one valid currency', [...ccys].join('/'), '', 'high');\n  else if (vats.has('null')) block('needs_review', 'vat_rate_missing', 'No VAT rate on the order; VAT cannot be computed', '', '', 'high');\n  else if (vats.size > 1) block('needs_review', 'inconsistent_vat_rate', 'Lines of one order carry different VAT rates', [...vats].join('/'), '', 'high');\n  else if (dates.size !== 1 || ![...dates][0]) block('needs_review', 'order_date_inconsistent', 'Order date missing or different across lines', [...dates].join('/'), '', 'high');\n  else if (!client.bands) block('needs_review', 'config_problem', 'discount_bands_json is missing or invalid for this client', '', '', 'high');\n  else {\n    const ccy = [...ccys][0]; r.currency = ccy;\n    let rate = 1, rateDate = r.order_date_iso;\n    if (ccy !== 'EUR') {\n      const k = `${r.order_date_iso}|${ccy}`; const hit = fx.get(k);\n      if (!hit) { r.status = 'fx_unavailable'; r.notes = 'fx_unavailable'; exc(o.code, o.ref, 'fx_unavailable', 'No EUR rate for the order date; today\\'s rate is never substituted', k, fxFail.get(k) || 'not fetched', 'Order not calculated; rerun when the rate API is available', 'high'); }\n      else { rate = hit.rate; rateDate = hit.rate_date; }\n    }\n    if (r.status !== 'fx_unavailable') {\n      const vatRaw = num([...eligible][0].vat_rate); const vat = vatRaw > 1 ? vatRaw / 100 : vatRaw;   // 19 or 0.19 -> 0.19\n      let sub = 0, cost = 0, costMissing = false;\n      for (const l of eligible) { const q = num(l.quantity), p = num(l.unit_price), c = num(l.cost_price); sub += q * p; if (c === null) costMissing = true; else cost += q * c; }\n      r.subtotal_original = round2(sub); r.fx_rate_used = rate; r.fx_rate_date = rateDate;\n      r.subtotal_eur = round2(r.subtotal_original * rate);\n      const band = [...client.bands].reverse().find(b => r.subtotal_eur >= b.from) || client.bands[0];\n      r.discount_pct = band.pct; r.discount_eur = round2(r.subtotal_eur * band.pct / 100); r.net_eur = round2(r.subtotal_eur - r.discount_eur);\n      r.vat_rate = vat; r.vat_eur = round2(r.net_eur * vat); r.total_eur = round2(r.net_eur + r.vat_eur);\n      if (costMissing) { exc(o.code, o.ref, 'margin_incomplete', 'A line has no cost price, so cost, margin and commission cannot be computed for this order', '', '', 'Revenue figures calculated; cost_eur, margin_eur, margin_pct left blank', 'medium'); r.notes = 'margin_incomplete'; }\n      else { r.cost_eur = round2(cost * rate); r.margin_eur = round2(r.net_eur - r.cost_eur); r.margin_pct = r.net_eur > 0 ? round2(r.margin_eur / r.net_eur * 100) : null; }\n      const basis = { total_eur: r.total_eur, net_eur: r.net_eur, subtotal_eur: r.subtotal_eur }[client.options.approval_basis] ?? r.total_eur;\n      r.approval_required = client.approvalThreshold !== null && basis > client.approvalThreshold ? 'yes' : 'no';\n      r.status = cancelled ? 'cancelled' : 'pending_credit';\n      if (cancelled) r.credit_check = 'pass';\n    }\n  }\n  if (cancelled && r.status === 'needs_review') { /* cancelled but unpriceable: keep review so the clawback is not computed from nothing */ }\n  results.push(r);\n}\n\n// ---- credit check: per customer, chronological ----\nconst bucket = new Map();\nfor (const r of results.filter(x => x.status === 'pending_credit')) {\n  if (r._client.options.credit_check === 'off') {          // client has no credit data by design (calc_options_json {\"credit_check\":\"off\"})\n    r.credit_check = 'pass'; r.notes = 'credit_check_skipped'; r.status = r.approval_required === 'yes' ? 'pending_approval' : 'calculated'; continue;\n  }\n  const cb = custBy.get(r.client_code);\n  const rec = cb ? (cb.byName.get(normName(r.customer_name_clean)) || (r.email_domain ? cb.byDomain.get(r.email_domain) : null)) : null;\n  r._cust = rec || null;\n  const k = rec ? `${r.client_code}|${normName(rec.name)}` : `${r.client_code}|__none__|${r.order_key}`;\n  if (!bucket.has(k)) bucket.set(k, []);\n  bucket.get(k).push(r);\n}\nfor (const list of bucket.values()) {\n  list.sort((a, b) => String(a.order_date_iso).localeCompare(String(b.order_date_iso)) || a.order_ref.localeCompare(b.order_ref));\n  let running = list[0]._cust ? list[0]._cust.outstanding : 0;\n  for (const r of list) {\n    const cust = r._cust;\n    if (!cust || cust.limit === null) {\n      r.credit_check = 'hold'; r.status = 'hold_credit'; r.notes = 'customer_not_in_credit_file';\n      exc(r.client_code, r.order_ref, 'customer_not_in_credit_file', customerRows ? 'No credit-limit record could be matched to this customer, so credit cannot be verified' : 'The customers table is empty: no credit check is possible', r.customer_name_clean, '', 'Order held (fail-safe); add or fix the customer record', 'high');\n      continue;\n    }\n    const amount = r._client.options.credit_basis === 'net_eur' ? r.net_eur : r.total_eur;\n    r.credit_limit = cust.limit; r.credit_balance_before = round2(running);\n    if (running + amount > cust.limit) {\n      r.credit_check = 'hold'; r.status = 'hold_credit'; r.notes = 'credit_hold';\n      exc(r.client_code, r.order_ref, 'credit_hold', 'Order would take the customer over its credit limit', `outstanding ${round2(running)} + order ${amount} = ${round2(running + amount)}`, `limit ${cust.limit}`, 'Order held, not processed; release after finance review', 'high');\n    } else { r.credit_check = 'pass'; r.status = r.approval_required === 'yes' ? 'pending_approval' : 'calculated'; running += amount; }\n  }\n}\nfor (const r of results) {\n  if (r.status === 'pending_credit') r.status = 'hold_credit';       // safety net, should not happen\n  if (r.approval_required === 'yes' && r.status === 'pending_approval') exc(r.client_code, r.order_ref, 'approval_required', 'Order value exceeds the finance approval threshold', r.total_eur, r._client.approvalThreshold, 'Status pending_approval; do not process until finance approves', 'medium');\n  T[r.status] = (T[r.status] || 0) + 1;\n  const { _cust, _client, email_domain, ...row } = r;\n  out.push({ json: { _kind: 'order_result', ...row } });\n}\nif (!customerRows && results.some(r => clients.get(r.client_code).options.credit_check === 'on' && r.credit_check === 'hold' && r.notes === 'customer_not_in_credit_file')) exc('ALL', 'ALL', 'customers_not_loaded', 'The customers table has no rows, so every order is held for credit', '', '', 'Import the customers file into the customers table, then re-run', 'high');\n\nconst failed = ctx.config_problems.length;\nout.push({ json: { _kind: 'run_totals', run_id: run.run_id, stage: 'calculate_orders', execution_mode: run.execution_mode, started_at: run.started_at,\n  finished_at: new Date().toISOString(), status: (T.needs_review || T.fx_unavailable || failed) ? 'calculate_complete_with_review' : 'calculate_complete',\n  active_clients: clients.size, files_listed: T.orders, files_new: 0, files_already_received: 0, files_unrecognised: 0,\n  rows_read: T.lines_read, rows_written: T.orders, rows_rejected: T.needs_review + T.fx_unavailable, rows_duplicate_ignored: 0,\n  rows_conflict: results.filter(r => r.conflict_flag === 'yes').length,\n  notes: `orders=${T.orders}: calculated=${T.calculated}, pending_approval=${T.pending_approval}, hold_credit=${T.hold_credit}, cancelled=${T.cancelled}, needs_review=${T.needs_review}, fx_unavailable=${T.fx_unavailable}; fully-rejected orders skipped=${T.skipped_all_rejected}` } });\nreturn out;\n"
+      },
+      "id": "6d88c117-5a48-49fb-8e98-039de461e725",
+      "name": "Calculate Orders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "cc17d0dd-8943-4dad-b596-436f60a219de",
+                    "leftValue": "={{ $json._kind }}",
+                    "rightValue": "order_result",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "order_result"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "a26cf9e1-afb3-44f7-9f6e-cd2e0cc9daa1",
+                    "leftValue": "={{ $json._kind }}",
+                    "rightValue": "exception",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "exception"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "6c4a85d3-0364-4a8f-833c-fc9e9c7de264",
+                    "leftValue": "={{ $json._kind }}",
+                    "rightValue": "run_totals",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "run_totals"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dc59ae3b-01d1-466e-9320-9e41985eb71b",
+      "name": "Route By Kind",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        2240,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "={{ $('Set Environment Config').first().json.tbl_order_results }}",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_key": "={{ $json.order_key }}",
+            "client_code": "={{ $json.client_code }}",
+            "order_ref": "={{ $json.order_ref }}",
+            "order_date_iso": "={{ $json.order_date_iso }}",
+            "customer_name_clean": "={{ $json.customer_name_clean }}",
+            "currency": "={{ $json.currency }}",
+            "subtotal_original": "={{ $json.subtotal_original }}",
+            "fx_rate_used": "={{ $json.fx_rate_used }}",
+            "fx_rate_date": "={{ $json.fx_rate_date }}",
+            "subtotal_eur": "={{ $json.subtotal_eur }}",
+            "discount_pct": "={{ $json.discount_pct }}",
+            "discount_eur": "={{ $json.discount_eur }}",
+            "net_eur": "={{ $json.net_eur }}",
+            "vat_rate": "={{ $json.vat_rate }}",
+            "vat_eur": "={{ $json.vat_eur }}",
+            "total_eur": "={{ $json.total_eur }}",
+            "cost_eur": "={{ $json.cost_eur }}",
+            "margin_eur": "={{ $json.margin_eur }}",
+            "margin_pct": "={{ $json.margin_pct }}",
+            "credit_check": "={{ $json.credit_check }}",
+            "credit_limit": "={{ $json.credit_limit }}",
+            "credit_balance_before": "={{ $json.credit_balance_before }}",
+            "sources_seen": "={{ $json.sources_seen }}",
+            "conflict_flag": "={{ $json.conflict_flag }}",
+            "status": "={{ $json.status }}",
+            "approval_required": "={{ $json.approval_required }}",
+            "sales_rep": "={{ $json.sales_rep }}",
+            "split_rep": "={{ $json.split_rep }}",
+            "split_pct": "={{ $json.split_pct }}",
+            "line_count": "={{ $json.line_count }}",
+            "calc_run_id": "={{ $json.calc_run_id }}",
+            "calculated_at": "={{ $json.calculated_at }}",
+            "notes": "={{ $json.notes }}"
+          },
+          "matchingColumns": [
+            "order_key"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "order_key",
+              "displayName": "order_key",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "client_code",
+              "displayName": "client_code",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "order_ref",
+              "displayName": "order_ref",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "order_date_iso",
+              "displayName": "order_date_iso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customer_name_clean",
+              "displayName": "customer_name_clean",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subtotal_original",
+              "displayName": "subtotal_original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fx_rate_used",
+              "displayName": "fx_rate_used",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fx_rate_date",
+              "displayName": "fx_rate_date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subtotal_eur",
+              "displayName": "subtotal_eur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "discount_pct",
+              "displayName": "discount_pct",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "discount_eur",
+              "displayName": "discount_eur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "net_eur",
+              "displayName": "net_eur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vat_rate",
+              "displayName": "vat_rate",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vat_eur",
+              "displayName": "vat_eur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_eur",
+              "displayName": "total_eur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cost_eur",
+              "displayName": "cost_eur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "margin_eur",
+              "displayName": "margin_eur",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "margin_pct",
+              "displayName": "margin_pct",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "credit_check",
+              "displayName": "credit_check",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "credit_limit",
+              "displayName": "credit_limit",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "credit_balance_before",
+              "displayName": "credit_balance_before",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sources_seen",
+              "displayName": "sources_seen",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "conflict_flag",
+              "displayName": "conflict_flag",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_required",
+              "displayName": "approval_required",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sales_rep",
+              "displayName": "sales_rep",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "split_rep",
+              "displayName": "split_rep",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "split_pct",
+              "displayName": "split_pct",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "line_count",
+              "displayName": "line_count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "calc_run_id",
+              "displayName": "calc_run_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "calculated_at",
+              "displayName": "calculated_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "fe21d672-9b72-4562-b0db-4b8d93c74800",
+      "name": "Upsert Order Result",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2480,
+        288
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblGP2IbDj184Z3j9",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "exception_id": "={{ $json.exception_id }}",
+            "run_id": "={{ $json.run_id }}",
+            "client_code": "={{ $json.client_code }}",
+            "source_type": "={{ $json.source_type }}",
+            "source_file_id": "={{ $json.source_file_id }}",
+            "severity": "={{ $json.severity }}",
+            "created_at": "={{ $json.created_at }}",
+            "order_ref": "={{ $json.order_ref }}",
+            "line_no": "={{ $json.line_no }}",
+            "issue_type": "={{ $json.issue_type }}",
+            "description": "={{ $json.description }}",
+            "value_seen": "={{ $json.value_seen }}",
+            "value_alternative": "={{ $json.value_alternative }}",
+            "action_taken": "={{ $json.action_taken }}"
+          },
+          "matchingColumns": [
+            "exception_id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "exception_id",
+              "displayName": "exception_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "client_code",
+              "displayName": "client_code",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_type",
+              "displayName": "source_type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_file_id",
+              "displayName": "source_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "order_ref",
+              "displayName": "order_ref",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "line_no",
+              "displayName": "line_no",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "issue_type",
+              "displayName": "issue_type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "value_seen",
+              "displayName": "value_seen",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "value_alternative",
+              "displayName": "value_alternative",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "action_taken",
+              "displayName": "action_taken",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "resolved",
+              "displayName": "resolved",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "d2df7226-8adc-4e4f-a2ef-19b3c89fe09b",
+      "name": "Upsert Exception",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2480,
+        448
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app8Byk1L9nz8FRXa",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl3TVXyNF8mVlRhU",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_id": "={{ $json.run_id }}",
+            "stage": "={{ $json.stage }}",
+            "execution_mode": "={{ $json.execution_mode }}",
+            "started_at": "={{ $json.started_at }}",
+            "finished_at": "={{ $json.finished_at }}",
+            "status": "={{ $json.status }}",
+            "active_clients": "={{ $json.active_clients }}",
+            "files_listed": "={{ $json.files_listed }}",
+            "files_new": "={{ $json.files_new }}",
+            "files_already_received": "={{ $json.files_already_received }}",
+            "files_unrecognised": "={{ $json.files_unrecognised }}",
+            "notes": "={{ $json.notes }}",
+            "rows_read": "={{ $json.rows_read }}",
+            "rows_written": "={{ $json.rows_written }}",
+            "rows_rejected": "={{ $json.rows_rejected }}",
+            "rows_duplicate_ignored": "={{ $json.rows_duplicate_ignored }}",
+            "rows_conflict": "={{ $json.rows_conflict }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_mode",
+              "displayName": "execution_mode",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "active_clients",
+              "displayName": "active_clients",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "files_listed",
+              "displayName": "files_listed",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "files_new",
+              "displayName": "files_new",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "files_already_received",
+              "displayName": "files_already_received",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "files_unrecognised",
+              "displayName": "files_unrecognised",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_read",
+              "displayName": "rows_read",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_written",
+              "displayName": "rows_written",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_rejected",
+              "displayName": "rows_rejected",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_duplicate_ignored",
+              "displayName": "rows_duplicate_ignored",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "rows_conflict",
+              "displayName": "rows_conflict",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "18fbaefa-e507-41cd-b73f-670c9fd01dd6",
+      "name": "Write Run Summary",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2480,
+        608
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "content": "## Module 5 -- Order Calculations\nRecomputes EVERY order from canonical_lines on each run (safe to re-run; results are upserted by order_key).\n\n**Reads:** client_config, canonical_lines, customers, fx_rates (cache).\n**Calls:** Frankfurter (only for missing date+currency pairs).\n**Writes:** order_results, fx_rates, exceptions, run_summary.\n**Does not:** commission (Module 6) or exports (Module 7).",
+        "height": 260,
+        "width": 520
+      },
+      "id": "fd0ac86c-7e2c-4a4f-a4c0-114436032f34",
+      "name": "Note Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Order of operations\n1. subtotal_original = sum(qty x unit_price)\n2. x ECB rate for the ORDER DATE (weekend -> last published) = subtotal_eur\n3. discount band on EUR subtotal -> net_eur\n4. VAT on net_eur -> total_eur\n5. cost_eur, margin on net_eur\n6. credit check per customer, oldest order first\n7. approval if value > threshold\n\nRounding: half away from zero, 2dp, at each reported money field. Totals are built from the rounded parts.",
+        "height": 330,
+        "width": 520
+      },
+      "id": "0bc2fd1a-8437-4659-94f0-cf84afb168bd",
+      "name": "Note Calculation Order",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Before first run\n1. Create tables fx_rates, customers, order_results (see guide) and paste their table ids into Set Environment Config.\n2. Import the customers file into customers.\n3. Add client_config.calc_options_json (optional; defaults apply).\n4. Set canonical_lines number fields to 2+ decimals and VAT to 4 -- otherwise every amount is silently truncated.\nIf the FX API is down, affected orders become fx_unavailable. Today's rate is never substituted.",
+        "height": 300,
+        "width": 520
+      },
+      "id": "2700100c-ba67-47b5-8603-30fcb016b482",
+      "name": "Note Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Environment Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger Daily 0630": {
+      "main": [
+        [
+          {
+            "node": "Set Environment Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Environment Config": {
+      "main": [
+        [
+          {
+            "node": "Set Run Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Run Context": {
+      "main": [
+        [
+          {
+            "node": "Load Client Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Client Config": {
+      "main": [
+        [
+          {
+            "node": "Build Client Routes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Client Routes": {
+      "main": [
+        [
+          {
+            "node": "Load Canonical Lines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Canonical Lines": {
+      "main": [
+        [
+          {
+            "node": "Load Customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Customers": {
+      "main": [
+        [
+          {
+            "node": "Load FX Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load FX Cache": {
+      "main": [
+        [
+          {
+            "node": "Fetch Missing FX Rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Missing FX Rates": {
+      "main": [
+        [
+          {
+            "node": "Is FX Rate",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Calculate Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Orders": {
+      "main": [
+        [
+          {
+            "node": "Route By Kind",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is FX Rate": {
+      "main": [
+        [
+          {
+            "node": "Upsert FX Rate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Kind": {
+      "main": [
+        [
+          {
+            "node": "Upsert Order Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert Exception",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write Run Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "096792cd-bfbc-4e18-942f-210382ec1d5b",
+  "meta": {
+    "instanceId": "c2210175c3188974f039fad625a8e9302def00f534d827895961cecac613c052"
+  },
+  "tags": []
+}
